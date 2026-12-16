@@ -1,0 +1,66 @@
+# Continue (VS Code) settings: ONLY the local colibri model. No paid API, no key needed.
+# Copy to %USERPROFILE%\.continue\config.yaml. If the kit is not in C:\AI, change the two paths at the end.
+# AI-MENU.cmd starts colibri; the model is always called "colibri".
+# Two choices for the same model:
+#   thorough  - Qwen4's full thinking (high) with a large answer budget: the default
+#   maximum   - even more thinking (xhigh) for the hardest tasks, can take minutes
+name: Local AI (colibri)
+version: 1.0.0
+schema: v1
+models:
+  - name: colibri (local, thorough)
+    provider: openai
+    model: colibri
+    apiBase: http://127.0.0.1:8000/v1
+    apiKey: local   # not a real key: colibri runs on this PC
+    roles:
+      - chat
+      - edit
+      - apply
+      - summarize
+    capabilities:
+      - tool_use
+      - image_input   # only Qwen4 (menu 1) reads images
+    defaultCompletionOptions:
+      contextLength: 65536
+      maxTokens: 32768
+    requestOptions:
+      extraBodyProperties:
+        reasoning_effort: high
+
+  - name: colibri (local, maximum)
+    provider: openai
+    model: colibri
+    apiBase: http://127.0.0.1:8000/v1
+    apiKey: local
+    roles:
+      - chat
+      - edit
+      - apply
+    capabilities:
+      - tool_use
+      - image_input
+    defaultCompletionOptions:
+      contextLength: 65536
+      maxTokens: 45000
+    requestOptions:
+      extraBodyProperties:
+        reasoning_effort: xhigh
+
+# Blender control (MCP for Blender). Works only in Agent mode, with Blender running (the add-on
+# listens on port 9876). Telemetry and update checks are off; "safe mode" blocks code that touches
+# files, the network or other programs.
+# vision_proxy.py: Continue does not pass a tool's pictures on to the model, so the local Qwen4
+# describes the viewport and the model gets that description.
+# connectionTimeout: the longest a tool call may take, in milliseconds (the default is 60 s).
+mcpServers:
+  - name: Blender
+    command: C:\AI\blender-mcp\venv\Scripts\python.exe
+    args:
+      - C:\AI\blender-mcp\vision_proxy.py
+    connectionTimeout: 600000
+    env:
+      BLENDER_MCP_DISABLE_TELEMETRY: "1"
+      BLENDERMCP_NO_UPDATE_CHECK: "1"
+      BLENDER_MCP_SAFE_MODE: "1"
+      VISION_EFFORT: high

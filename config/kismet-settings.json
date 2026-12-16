@@ -1,0 +1,13 @@
+{
+	"provider": "lmstudio",
+	"provider_base_urls": {
+		"lmstudio": "http://127.0.0.1:8000"
+	},
+	"model": "colibri",
+	"model_context_windows": {
+		"colibri": 65536
+	},
+	"provider_confirmation_required": false,
+	"fast_mode": false,
+	"account_welcome_seen": true
+}

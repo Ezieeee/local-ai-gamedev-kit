@@ -1,0 +1,38 @@
+Build a realistic, high-detail open hardcover book DIRECTLY in the running Blender 5.3 scene, using your Blender tools (execute_blender_code, get_scene_info, look). Do NOT just print a script in the chat: run every step in Blender yourself, check the result, and fix problems before moving on.
+
+WORKING RULES
+- Work in stages. Each stage = one execute_blender_code call with a focused script (bpy, bmesh, math, mathutils only; no file system, no network).
+- After every stage: call get_scene_info to confirm the objects exist with sane dimensions, and fix any Python error before continuing.
+- After stages 3, 5 and 7: call look to see the viewport, judge the shape critically (proportions, gaps, clipping, faceting), and correct it.
+- Do NOT use bpy.ops.wm.read_factory_settings, read_homefile or open_mainfile (they would disconnect you from Blender). Do NOT save the file.
+- Units are meters. The book rests on Z=0, spine along the Y axis at X=0.
+- Blender 5.3 API: Principled BSDF inputs are "Base Color", "Roughness", "Subsurface Weight", "Specular IOR Level", "Sheen Weight", "Sheen Tint". Before setting an input, check it exists in node.inputs. Use mesh smoothing via shade_smooth / "Smooth by Angle" (no use_auto_smooth).
+
+TARGET DIMENSIONS
+- Page block per side: 0.150 m wide (X), 0.220 m deep (Y), about 0.015 m thick.
+- Cover boards: 0.003 m thick, 0.004 m larger than the pages on top, bottom and fore-edge.
+
+STAGE 1 - Clean scene
+Delete all existing objects, then remove orphan meshes, materials and curves from bpy.data. Create an Empty named "OpenBook_Root" at the origin; every book part is parented to it.
+
+STAGE 2 - Cover boards and spine
+Left and right hardcover boards lying almost flat (opened about 170 degrees), with a small Bevel modifier on the outer edges and a Weighted Normal modifier. A rounded, semi-cylindrical spine at X=0 connecting the two boards underneath, arching slightly up into the gutter.
+
+STAGE 3 - Page blocks
+Left and right solid page blocks resting on the boards. Their top surface follows a smooth S-curve / cosine arch: rising sharply out of the gutter at X=0 and gently sloping down to the fore-edge. Use at least 40 segments along X. Recalculate normals outside (bmesh.ops.recalc_face_normals), shade smooth. Then call look and fix the shape.
+
+STAGE 4 - Loose top pages
+4 to 6 thin curved sheets (single faces + Solidify 0.0002 m) lying on top of the page blocks, each following the block's arch plus a small, different extra lift at the fore-edge corners so the book looks freshly opened. Keep a 0.0005 m gap above the block: no clipping.
+
+STAGE 5 - Headband, tailband, ribbon
+Small fabric strips at the top and bottom of the spine where the page blocks meet the cover. A thin bookmark ribbon (about 0.006 m wide) coming out from the top of the spine, draping over the right page's curve and hanging slightly over the bottom edge. Shade smooth. Then call look and fix problems.
+
+STAGE 6 - Procedural materials (Cycles and Eevee)
+- Cover: deep burgundy leather/cloth, Roughness 0.65, Noise Texture -> Bump for grain.
+- Page surfaces: cream paper #F2EAD7, Roughness 0.85, fine bump, Subsurface Weight 0.05.
+- Page block side edges: Wave Texture along Z -> Base Color and Bump, so the edges look like hundreds of stacked sheets (assign this material to the side faces only).
+- Ribbon: satin crimson, Roughness 0.35, Sheen Weight 0.8.
+- Headband/tailband: striped fabric or a simple colored cloth.
+
+STAGE 7 - Final check
+Frame the book in the viewport, call look from 2 different angles, fix anything that looks wrong (gaps between parts, clipping, faceted curves, wrong materials). At the end, give me a short summary: what you built, the object names, and anything you could not do.

@@ -1,0 +1,11 @@
+# Third-party programs and models live next to the kit, but are not part of it
+/colibri/
+/ComfyUI/
+/blender-mcp/venv/
+*.log
+__pycache__/
+*.glb
+*.blend
+*.safetensors
+*.part
+/textures/
