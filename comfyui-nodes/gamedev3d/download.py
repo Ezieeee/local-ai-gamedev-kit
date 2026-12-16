@@ -1,4 +1,4 @@
-"""Downloads the 3D, skeleton and motion models into ComfyUI's model folder. Start it with download-3d-models.cmd, or:
+"""Downloads the 3D, skeleton, motion, picture and effect models into ComfyUI's model folder. Start it with download-3d-models.cmd, or:
     python download.py                      asks what you want
     python download.py shape person text    these, without asking
     python download.py --check              reads every finished file again and compares the checksums
@@ -16,6 +16,9 @@ import urllib.error
 import urllib.request
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))            # ComfyUI's own Python does not look next to the script
+from language import t
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 AGENT = {"User-Agent": "local-ai-gamedev-kit"}
 
@@ -29,6 +32,8 @@ GROUPS = {
     "text": ("Kimodo + Llama 3", "write down a motion and the character does it.",
              "NVIDIA Open Model License: https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/\n"
              "                 Meta Llama 3 Community License: https://www.llama.com/llama3/license/"),
+    "words": ("Z-Image-Turbo + Qwen3", "text -> picture -> 3D model, and the designer of the effects. No picture needed.", "Apache-2.0"),
+    "vfx": ("Wan 2.2 5B", "text -> effect (fire, smoke, magic...) for Unreal and Unity. Needs the one above too.", "Apache-2.0"),
 }
 
 # source code of the models: not part of this kit, fetched from its authors at exactly the version that was tested
@@ -95,7 +100,7 @@ def fetch(models, entry):
                         if time.time() - shown > .5:
                             shown = time.time()
                             speed = (done - begin) / max(shown - start, .1)
-                            print(f"\r   {done / 1e9:6.2f} / {size / 1e9:.2f} GB   {speed / 1e6:5.0f} MB/s   {(size - done) / max(speed, 1) / 60:4.0f} min left ", end="", flush=True)
+                            print(f"\r   {done / 1e9:6.2f} / {size / 1e9:.2f} GB   {speed / 1e6:5.0f} MB/s   {(size - done) / max(speed, 1) / 60:4.0f} {t('min left')} ", end="", flush=True)
             if done != size:
                 raise OSError(f"{done} of {size} bytes")
             if sha and digest(part) != sha:
@@ -107,9 +112,9 @@ def fetch(models, entry):
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 404):
                 raise SystemExit(f"\nERROR: {url}\nanswered {e.code}. The file was moved or closed by its owner. Please open an issue in the kit's repository.")
-            print(f"\n   {e}; trying again")
+            print(f"\n   {e}; {t('trying again')}")
         except OSError as e:                                            # no network, time-out, short file
-            print(f"\n   {e}; trying again")
+            print(f"\n   {e}; {t('trying again')}")
         time.sleep(min(60, 3 * 2 ** attempt))
     raise SystemExit("ERROR: the download did not finish. Start it again later, it continues from here.")
 
@@ -118,7 +123,7 @@ def fetch_code(data, name, repo, commit, keep, skip):
     target, mark = os.path.join(data, "_code", name), os.path.join(data, "_code", name, "VERSION.txt")
     if os.path.isfile(mark) and open(mark).read().strip() == commit:
         return
-    print(f"   source code: github.com/{repo}")
+    print(f"   {t('source code')}: github.com/{repo}")
     with urllib.request.urlopen(urllib.request.Request(f"https://codeload.github.com/{repo}/zip/{commit}", headers=AGENT), timeout=120) as r:
         z = zipfile.ZipFile(io.BytesIO(r.read()))
     new = target + ".new"
@@ -141,7 +146,7 @@ def fetch_packages(data):
     target = os.path.join(data, "_packages")
     missing = [p for p in PACKAGES if not os.path.isdir(os.path.join(target, p.replace("==", "-") + ".dist-info"))]
     if missing:
-        print("   Python packages: " + ", ".join(missing))
+        print("   " + t("Python packages") + ": " + ", ".join(missing))
         r = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--no-deps", "--upgrade", "--only-binary", ":all:", "--target", target, *missing])
         if r.returncode:
             raise SystemExit("ERROR: pip could not install the packages (see above).")
@@ -172,13 +177,13 @@ def main():
         if set(chosen) - set(GROUPS):
             raise SystemExit("Choose from: " + ", ".join(GROUPS) + ", all")
     else:
-        print(f"\nModels for the all-in-one 3D workflow. Folder: {models}\n")
+        print("\n" + t("Models for the 3D and VFX workflows. Folder: {folder}", folder=models) + "\n")
         for i, (key, (title, use, licence)) in enumerate(GROUPS.items(), 1):
             entries = list(files_of(key, a.small))
             left = sum(e[4] for e in entries if not have(models, e))
-            print(f"  {i}  {title:22} {'installed' if not left else f'{left / 1e9:.1f} GB':>10}   {use}\n{'':17}Licence: {licence}\n")
-        print("  A  everything\n\nFor a first try: 1 2 3. Each licence is an agreement between you and the owner of the model; by downloading you accept it.")
-        answer = input("\nWhich ones? (numbers with spaces, A, or Enter to leave): ").replace(",", " ").upper().split()
+            print(f"  {i}  {title:22} {t('installed') if not left else f'{left / 1e9:.1f} GB':>10}   {t(use)}\n{'':17}{t('Licence')}: {licence}\n")
+        print("  A  " + t("everything") + "\n\n" + t("For a first try: 1 2 3. Each licence is an agreement between you and the owner of the model; by downloading you accept it."))
+        answer = input("\n" + t("Which ones? (numbers with spaces, A, or Enter to leave): ")).replace(",", " ").upper().split()
         if not answer:
             return
         keys = list(GROUPS)
@@ -187,7 +192,7 @@ def main():
         elif all(x.isdigit() and 1 <= int(x) <= len(keys) for x in answer):
             chosen = [keys[int(x) - 1] for x in answer]
         else:
-            raise SystemExit("Only the numbers above or A.")
+            raise SystemExit(t("Only the numbers above or A."))
 
     data = os.path.join(models, "gamedev3d")
     todo = {e[3]: e for k in chosen for e in files_of(k, a.small) if not have(models, e)}
@@ -195,10 +200,10 @@ def main():
     started = sum(os.path.getsize(p) for e in todo.values() if os.path.exists(p := os.path.join(models, e[3]) + ".part"))
     free = shutil.disk_usage(models).free
     if need - started > free - 5e9:
-        raise SystemExit(f"ERROR: {need / 1e9:.0f} GB are needed and only {free / 1e9:.0f} GB are free on this drive.")
+        raise SystemExit(t("ERROR: {need} GB are needed and only {free} GB are free on this drive.", need=round(need / 1e9), free=round(free / 1e9)))
     for key in chosen:
         print(f"\n{GROUPS[key][0]}")
-        if key != "trellis":
+        if key not in ("trellis", "words", "vfx"):
             fetch_packages(data)
         for c in CODE.get(key, ()):
             fetch_code(data, *c)
@@ -207,8 +212,8 @@ def main():
                 continue
             print(f"   {os.path.basename(e[2])}  ({e[4] / 1e9:.2f} GB)")
             fetch(models, e)
-        print("   ready")
-    print("\nREADY. ComfyUI does not have to be restarted for the models.")
+        print("   " + t("ready"))
+    print("\n" + t("READY. ComfyUI does not have to be restarted for the models."))
 
 
 with open(os.path.join(HERE, "models.json"), encoding="utf-8") as f:
@@ -218,4 +223,4 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\nStopped. Start it again and it continues from here.")
+        print("\n" + t("Stopped. Start it again and it continues from here."))

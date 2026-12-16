@@ -66,7 +66,15 @@ def field(p):
     return torch.cat(r)
 
 
-v, f = extract(field, int(o.get("resolution", 1024)), report=lambda x: progress(.7 + .25 * x, "TripoSG: drawing the surface"))
+resolution = int(o.get("resolution", 1024))
+for r, near in ((resolution, .95), (resolution, .6), (resolution // 2, .95)):           # a thin, open shape has far more surface than a figure
+    try:
+        v, f = extract(field, r, near=near, report=lambda x: progress(.7 + .25 * x, "TripoSG: drawing the surface"))
+        break
+    except torch.OutOfMemoryError:
+        if r != resolution:
+            raise
+    torch.cuda.empty_cache()
 v, f = finish(v, f)
 np.savez(out, v=v.astype(np.float32), f=f.astype(np.int32))
 progress(1, "done")

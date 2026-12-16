@@ -120,7 +120,7 @@
    ],
    "size": [
     520,
-    560
+    590
    ],
    "flags": {},
    "order": 2,
@@ -203,6 +203,15 @@
      "widget": {
       "name": "filename_prefix"
      }
+    },
+    {
+     "localized_name": "engine",
+     "name": "engine",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "engine"
+     }
     }
    ],
    "outputs": [
@@ -227,19 +236,9 @@
     1.8,
     false,
     false,
-    "3d/animated"
+    "3d/animated",
+    "Unreal"
    ],
-   "widgets_values_named": {
-    "move": "person: motion from text",
-    "motions": "idle: A person stands relaxed and looks around.\nwalk: A person walks forward at a normal pace.\nrun: A person runs forward.\nattack: A person swings a sword from right to left with both hands.",
-    "seconds": 5.0,
-    "seed": 1,
-    "control_after_generate": "fixed",
-    "height": 1.8,
-    "in_place": false,
-    "loop": false,
-    "filename_prefix": "3d/animated"
-   },
    "title": "4. SKELETON AND MOTION",
    "color": "#1f6b2e",
    "bgcolor": "#2c8a3e"

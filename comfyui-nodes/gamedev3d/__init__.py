@@ -1,13 +1,14 @@
-"""GameDev 3D for ComfyUI: choose the shape model, rig the result and make it move.
+"""GameDev 3D for ComfyUI: text or picture -> model, skeleton, motion; text -> effect for Unreal and Unity.
 The models are not part of this folder: run download-3d-models.cmd."""
 from comfy_api.latest import ComfyExtension
 
-from . import nodes_move, nodes_paint, nodes_panel, nodes_shape
+from . import language, nodes_move, nodes_paint, nodes_panel, nodes_shape, nodes_vfx, nodes_words
 
 
 class GameDev3D(ComfyExtension):
     async def get_node_list(self):
-        return nodes_panel.NODES + nodes_move.NODES + nodes_shape.NODES + nodes_paint.NODES
+        nodes = nodes_panel.NODES + nodes_move.NODES + nodes_shape.NODES + nodes_paint.NODES + nodes_words.NODES + nodes_vfx.NODES
+        return [language.translated(n) for n in nodes] if language.TEXTS else nodes
 
 
 async def comfy_entrypoint():

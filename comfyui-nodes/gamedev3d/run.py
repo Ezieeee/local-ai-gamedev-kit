@@ -12,6 +12,7 @@ import folder_paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(folder_paths.models_dir, "gamedev3d")
+ENGINES = ["Unreal", "Unity", "Unreal + Unity"]                         # the switch on the boxes that write files for a game engine
 
 
 def need(*parts, model):

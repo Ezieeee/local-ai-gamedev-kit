@@ -200,7 +200,7 @@
    ],
    "size": [
     430,
-    230
+    260
    ],
    "flags": {},
    "order": 4,
@@ -262,6 +262,16 @@
      "widget": {
       "name": "relief"
      }
+    },
+    {
+     "localized_name": "best_slow",
+     "name": "best_slow",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "best_slow"
+     },
+     "label": "best, slow (TRELLIS.2)"
     }
    ],
    "outputs": [
@@ -289,7 +299,8 @@
     1,
     "fixed",
     24,
-    2.0
+    2.0,
+    false
    ],
    "widgets_values_named": {
     "model": "TripoSG + Direct3D-V3",
@@ -297,7 +308,8 @@
     "seed": 1,
     "control_after_generate": "fixed",
     "steps": 24,
-    "relief": 2.0
+    "relief": 2.0,
+    "best_slow": false
    },
    "title": "1. SHAPE: which model makes it",
    "color": "#1f6b2e",
@@ -501,7 +513,7 @@
    ],
    "size": [
     520,
-    560
+    590
    ],
    "flags": {},
    "order": 7,
@@ -584,6 +596,15 @@
      "widget": {
       "name": "filename_prefix"
      }
+    },
+    {
+     "localized_name": "engine",
+     "name": "engine",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "engine"
+     }
     }
    ],
    "outputs": [
@@ -608,19 +629,9 @@
     1.8,
     false,
     false,
-    "3d/animated"
+    "3d/animated",
+    "Unreal"
    ],
-   "widgets_values_named": {
-    "move": "off",
-    "motions": "idle: A person stands relaxed and looks around.\nwalk: A person walks forward at a normal pace.\nrun: A person runs forward.\nattack: A person swings a sword from right to left with both hands.",
-    "seconds": 5.0,
-    "seed": 1,
-    "control_after_generate": "fixed",
-    "height": 1.8,
-    "in_place": false,
-    "loop": false,
-    "filename_prefix": "3d/animated"
-   },
    "title": "4. SKELETON AND MOTION",
    "color": "#1f6b2e",
    "bgcolor": "#2c8a3e"

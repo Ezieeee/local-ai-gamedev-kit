@@ -9,3 +9,5 @@ __pycache__/
 *.safetensors
 *.part
 /textures/
+/unity-mcp/venv/
+/language.txt

@@ -1,0 +1,442 @@
+{
+  "id": "b5ea591b-5d94-5cb4-9fa6-ab95a49c47f2",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -620,
+        40
+      ],
+      "size": [
+        580,
+        700
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## Effect (VFX) from text\n1. **Write the effect in box 1**: *campfire*, *purple magic portal*, *blue ice explosion on the ground*, *sparks when a sword hits metal*. Other languages work too.\n2. **Run**. About 2-4 minutes. Below box 3 you see the finished effect moving.\n3. Not what you meant? Another *seed* in box 1 = another plan, in box 2 = the same plan, another take.\n\n**time**: *auto*, *loop* = goes on (fire, aura, rain), *once* = plays and disappears (explosion, hit).\n**size**: in metres, 0 = decides by itself.\n\n**engine** (box 3):\n- **Unreal**: *Tools > Execute Python Script...* > `unreal-vfx.py`. You get a finished Niagara system: `/Game/VFX/<Name>/NS_<Name>`.\n- **Unity**: *Tools > Local AI > Import effects and models...* You get a finished prefab with Particle Systems.\n\nThe result: `ComfyUI\\output\\vfx\\<Name>`. Every number in `effect.json` can be changed by hand.\n\nLicences: Z-Image-Turbo, Qwen3, Wan 2.2, all Apache-2.0: **you can sell a game with it.**"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "GameDev3DEffectPlan",
+      "pos": [
+        0,
+        60
+      ],
+      "size": [
+        460,
+        420
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "text"
+          }
+        },
+        {
+          "localized_name": "time",
+          "name": "time",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "time"
+          }
+        },
+        {
+          "localized_name": "size",
+          "name": "size",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "size"
+          }
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "localized_name": "own_plan",
+          "name": "own_plan",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "own_plan"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "effect",
+          "name": "effect",
+          "type": "GAMEDEV3D_EFFECT",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "plan",
+          "name": "plan",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "title": "1. PLAN: what effect",
+      "properties": {
+        "Node name for S&R": "GameDev3DEffectPlan"
+      },
+      "widgets_values": [
+        "campfire with crackling sparks",
+        "auto",
+        0.0,
+        1,
+        "fixed",
+        ""
+      ],
+      "color": "#1f6b2e",
+      "bgcolor": "#17431f"
+    },
+    {
+      "id": 3,
+      "type": "GameDev3DEffectFilm",
+      "pos": [
+        500,
+        60
+      ],
+      "size": [
+        430,
+        260
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "effect",
+          "name": "effect",
+          "type": "GAMEDEV3D_EFFECT",
+          "link": 1
+        },
+        {
+          "localized_name": "pictures",
+          "name": "pictures",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "pictures"
+          }
+        },
+        {
+          "localized_name": "detail",
+          "name": "detail",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "detail"
+          }
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "localized_name": "painted_start",
+          "name": "painted_start",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "painted_start"
+          }
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "effect",
+          "name": "effect",
+          "type": "GAMEDEV3D_EFFECT",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "film",
+          "name": "film",
+          "type": "IMAGE",
+          "links": [
+            3,
+            4
+          ]
+        }
+      ],
+      "title": "2. FILM: the moving picture",
+      "properties": {
+        "Node name for S&R": "GameDev3DEffectFilm"
+      },
+      "widgets_values": [
+        "8 x 8 (64 pictures)",
+        "704",
+        1,
+        "fixed",
+        true,
+        24
+      ],
+      "color": "#1f6b2e",
+      "bgcolor": "#17431f"
+    },
+    {
+      "id": 4,
+      "type": "GameDev3DEffectSave",
+      "pos": [
+        970,
+        60
+      ],
+      "size": [
+        560,
+        760
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "effect",
+          "name": "effect",
+          "type": "GAMEDEV3D_EFFECT",
+          "link": 2
+        },
+        {
+          "localized_name": "film",
+          "name": "film",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "sheet_size",
+          "name": "sheet_size",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sheet_size"
+          }
+        },
+        {
+          "localized_name": "name",
+          "name": "name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "name"
+          }
+        },
+        {
+          "localized_name": "engine",
+          "name": "engine",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "engine"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "preview",
+          "name": "preview",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "localized_name": "folder",
+          "name": "folder",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "3. SAVE: for Unreal and Unity",
+      "properties": {
+        "Node name for S&R": "GameDev3DEffectSave"
+      },
+      "widgets_values": [
+        "4096",
+        "",
+        "Unreal + Unity"
+      ],
+      "color": "#1f6b2e",
+      "bgcolor": "#17431f"
+    },
+    {
+      "id": 5,
+      "type": "PreviewImage",
+      "pos": [
+        500,
+        380
+      ],
+      "size": [
+        430,
+        460
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "title": "The raw film, on black",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        0,
+        540
+      ],
+      "size": [
+        460,
+        300
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "The plan (effect.json)",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "GAMEDEV3D_EFFECT"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "GAMEDEV3D_EFFECT"
+    ],
+    [
+      3,
+      3,
+      1,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      1,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      2,
+      1,
+      6,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "SETTINGS: left to right",
+      "bounding": [
+        -20,
+        -20,
+        1570,
+        860
+      ],
+      "color": "#2c8a3e",
+      "font_size": 28,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.75,
+      "offset": [
+        660,
+        120
+      ]
+    }
+  },
+  "version": 0.4
+}

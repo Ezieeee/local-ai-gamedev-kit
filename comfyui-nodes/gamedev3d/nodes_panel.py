@@ -1,5 +1,8 @@
 """The all-in-one workflow: 1. shape -> 2. mesh -> 3. texture. Every box runs a whole chain of ComfyUI's own nodes, with the settings that were tested."""
 import copy
+import math
+
+import torch
 
 import comfy.model_management as mm
 import comfy.utils
@@ -12,6 +15,9 @@ from .nodes_shape import CATEGORY, single
 Work = IO.Custom("GAMEDEV3D_MODEL")
 MODELS = ["TripoSG + Direct3D-V3", "TRELLIS.2", "TripoSG only (smooth, fast)"]
 KINDS = ["triangles", "quads (QRemeshify)"]
+MOST_PARTS = {False: 49152, True: 85000}                                # what TRELLIS.2 itself allows, and what can still work on 16 GB when nobody is in a hurry
+MOST_TRIANGLES = 12_000_000
+SLOW = "Off: open, hollow or leafy things step down to a detail that is quick. On: as much detail as fits on the graphics card, even if it takes 10 to 20 minutes. Simple things look the same either way."
 SIZES = ["off", "1024", "2048", "4096", "8192"]
 
 
@@ -52,7 +58,56 @@ def shape_vae():
     return call("VAELoader", vae_name=file("vae", "trellis_2_shape_vae_bf16.safetensors"))[0]
 
 
-def trellis_shape(image, mask, resolution, seed, steps, tick):
+def hidden(raw, closed, views=48, n=320):
+    """How much of what one can see of the raw shape, from all sides, is behind a lid in the closed one (0 - 1)."""
+    dev, total = mm.get_torch_device(), 0.
+    a, b = (single(m)[0].to(dev).float() for m in (raw, closed))
+    middle, size = (a.amin(0) + a.amax(0)) / 2, float((a.amax(0) - a.amin(0)).max())
+    for k in range(views):
+        z, turn = 1 - 2 * (k + .5) / views, k * 2.399963
+        d = torch.tensor([math.sqrt(1 - z * z) * math.cos(turn), math.sqrt(1 - z * z) * math.sin(turn), z], device=dev)
+        u = torch.linalg.cross(d, torch.tensor([0., 0., 1.] if abs(z) < .9 else [1., 0., 0.], device=dev))
+        u = u / u.norm()
+        look = torch.stack([u, torch.linalg.cross(d, u), d], 1)
+
+        def depth(v):
+            out = torch.full((n * n,), -9., device=dev)
+            for part in v.split(8_000_000):
+                q = (part - middle) @ look / size
+                at = ((q[:, :2] / 1.8 + .5) * n).long().clamp(0, n - 1)
+                out.scatter_reduce_(0, at[:, 0] * n + at[:, 1], q[:, 2], "amax")
+            return out
+        x, y = depth(a), depth(b)
+        on = (x > -5) & (y > -5)
+        total += float(((y - x)[on] > .04).float().mean())
+    return total / views
+
+
+def clean_surface(raw, patient=True):
+    """Millions of loose triangles -> one clean skin. Small gaps are closed; an opening that one can look into (box, cup, hood) stays open, with what is inside."""
+    run = lambda resolution, fill: call("RemeshMesh", mesh=raw, resolution=resolution, sign_mode={"sign_mode": "solid", "fill": fill, "qef": False}, band=1., project_back=0., fix_poles=False,
+                                        smooth_iters=20, drop_small_components=.01, precluster_max_verts=20000000)[0]
+    mesh = run(1024, 20.)
+    lid = hidden(raw, mesh)
+    mm.soft_empty_cache()
+    print(f"[gamedev3d] closed skin hides {lid:.1%} of the shape" + (", so its openings stay open" if lid > .004 else ""))
+    return run(1024 if patient else 768, 60.) if lid > .004 else mesh
+
+
+def smaller(resolution):
+    """The wanted detail and everything below it."""
+    return [resolution] + [r for r in (1792, 1536, 1408, 1280, 1152, 1024) if r < resolution]
+
+
+def upsample(positive, negative, shape_latent, vae, size, patient):
+    """-> (positive, negative, latent) or None when this thing has too much surface for this detail."""
+    out = call("Trellis2UpsampleStage", positive=positive, negative=negative, shape_latent=shape_latent, vae=vae, target_resolution=size)
+    parts = len(out[2]["coords"])
+    print(f"[gamedev3d] detail {size}: {parts:,} parts")
+    return out[:3] if parts <= MOST_PARTS[patient] or size <= 1024 else None
+
+
+def trellis_shape(image, mask, resolution, seed, steps, tick, patient=False):
     """The same chain as in the workflow "3D 1"."""
     positive, negative = eyes(image, mask)
     model, vae = trellis_model(), shape_vae()
@@ -66,12 +121,23 @@ def trellis_shape(image, mask, resolution, seed, steps, tick):
     p, n, x = call("Trellis2ShapeStage", positive=positive, negative=negative, voxel=voxel)
     x = run(second, p, n, x)
     tick()
-    p, n, x = call("Trellis2UpsampleStage", positive=p, negative=n, shape_latent=x, vae=vae, target_resolution=resolution)
-    latent = run(second, p, n, x, "simple")
+    for size in smaller(resolution):
+        found = upsample(p, n, x, vae, size, patient)
+        if found is None:                                               # open, hollow or leafy things have far more surface: very slow, and then it does not fit on the card
+            continue
+        p2, n2, fine = found
+        latent = run(second, p2, n2, fine, "simple")
+        try:
+            outer = call("VaeDecodeShapeTrellis", samples=latent, vae=vae)[0]
+            break
+        except mm.OOM_EXCEPTION:
+            if size == 1024:
+                raise
+        print(f"[gamedev3d] detail {size} does not fit in the memory of the graphics card, trying a smaller one")
+        mm.unload_all_models()
+        mm.soft_empty_cache()
     tick()
-    outer = call("VaeDecodeShapeTrellis", samples=latent, vae=vae)[0]
-    mesh = call("RemeshMesh", mesh=outer, resolution=1024, sign_mode={"sign_mode": "solid", "fill": 20, "qef": False}, band=1., project_back=0., fix_poles=False,
-                smooth_iters=20, drop_small_components=.01, precluster_max_verts=20000000)[0]
+    mesh = clean_surface(outer, patient)
     return mesh, latent
 
 
@@ -89,23 +155,57 @@ class Model(IO.ComfyNode):
                 IO.Int.Input("seed", default=1, min=0, max=0xffffffffffffffff, control_after_generate=True, tooltip="Another number = another version of the same picture."),
                 IO.Int.Input("steps", default=24, min=8, max=50, advanced=True, tooltip="Only for TRELLIS.2: 12 fast, 24 good, 30 best. TripoSG always takes its own 50."),
                 IO.Float.Input("relief", default=2., min=1., max=6., step=.25, advanced=True, tooltip="Only for Direct3D-V3: how deep the detail is carved. 2 = natural, 4 = strong (good for engravings, too much for a face)."),
+                IO.Boolean.Input("best_slow", default=False, optional=True, tooltip="Only for TRELLIS.2, the other models always run at their best. " + SLOW),
             ],
             outputs=[Work.Output(display_name="model"), IO.Mesh.Output(display_name="mesh")],
         )
 
     @classmethod
-    def execute(cls, image, mask, model, detail, seed, steps, relief=2.):
+    def execute(cls, image, mask, model, detail, seed, steps, relief=2., best_slow=False):
         mask = mask.float()
         work = {"image": image, "mask": mask, "guide": None, "latent": None}
         if model == "TRELLIS.2":
             bar = comfy.utils.ProgressBar(4)
-            work["high"], work["latent"] = trellis_shape(image, mask, int(detail), seed, steps, lambda: bar.update(1))
+            work["high"], work["latent"] = trellis_shape(image, mask, int(detail), seed, steps, lambda: bar.update(1), best_slow)
         else:
             mesh = nodes_shape.Shape.execute(image, mask, seed, 50).args[0]
             if model == MODELS[0]:
                 mesh, work["guide"] = nodes_shape.Refine.execute(mesh, image, mask, str(min(int(detail), 1536)), seed, True, relief).args
             work["high"], work["detail"] = mesh, min(int(detail), 1536)
         return IO.NodeOutput(work, work["high"])
+
+
+class Upsample(IO.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(
+            node_id="GameDev3DUpsample", display_name="Upsample Stage (sized for this card)", category=CATEGORY,
+            description="The same as \"Trellis2 Upsample Stage\", but open, hollow or leafy things step down to a detail that fits on the graphics card, instead of an error after twenty minutes.",
+            inputs=[
+                IO.Conditioning.Input("positive"), IO.Conditioning.Input("negative"), IO.Latent.Input("shape_latent"), IO.Vae.Input("vae"),
+                IO.Int.Input("target_resolution", default=1024, min=1024, max=2048, step=128),
+                IO.Boolean.Input("best_slow", default=True, tooltip=SLOW),
+            ],
+            outputs=[IO.Conditioning.Output(display_name="positive"), IO.Conditioning.Output(display_name="negative"), IO.Latent.Output()],
+        )
+
+    @classmethod
+    def execute(cls, positive, negative, shape_latent, vae, target_resolution, best_slow):
+        return IO.NodeOutput(*next(filter(None, (upsample(positive, negative, shape_latent, vae, size, best_slow) for size in smaller(target_resolution)))))
+
+
+class CleanSurface(IO.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(
+            node_id="GameDev3DCleanSurface", display_name="Clean Surface (openings stay open)", category=CATEGORY,
+            description="Millions of loose triangles -> one clean skin. Small gaps are closed. An opening that one can look into (box, cup, hood) stays open, with what is inside.",
+            inputs=[IO.Mesh.Input("mesh")], outputs=[IO.Mesh.Output()],
+        )
+
+    @classmethod
+    def execute(cls, mesh):
+        return IO.NodeOutput(clean_surface(mesh))
 
 
 class LowPoly(IO.ComfyNode):
@@ -179,7 +279,10 @@ class Texture(IO.ComfyNode):
         del x, parts
         mm.soft_empty_cache()
         bar.update(1)
-        colour, metal, rough = call("BakeTextureFromVoxel", mesh=low, voxel_colors=colours, texture_size=side, reference_mesh=high if model["flat"] else outer)[:3]
+        raw = sum(len(f) for f in outer.faces)                          # the raw surface of a hollow thing can be 30 million triangles: that would spill out of the graphics card and take ten times as long
+        print(f"[gamedev3d] texture from {raw:,} triangles" + (", too many: from the cleaned surface" if raw > MOST_TRIANGLES else ""))
+        colour, metal, rough = call("BakeTextureFromVoxel", mesh=low, voxel_colors=colours, texture_size=side, reference_mesh=high if model["flat"] or raw > MOST_TRIANGLES else outer)[:3]
+        del outer
         bar.update(1)
         count = len(single(low)[1])
         normal = call("BakeNormalMapFromMesh", low_poly=low, high_poly=high, resolution=side, cage_distance=.005 if count >= 40000 and not model["flat"] else .02, ignore_backfaces=True)[0]
@@ -208,4 +311,4 @@ class Texture(IO.ComfyNode):
         return IO.NodeOutput(call("MeshToFile3D", mesh=mesh)[0], mesh)
 
 
-NODES = [Model, LowPoly, Texture]
+NODES = [Model, Upsample, CleanSurface, LowPoly, Texture]

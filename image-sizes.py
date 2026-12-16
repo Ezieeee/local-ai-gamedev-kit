@@ -15,6 +15,8 @@ import json
 import os
 import sys
 
+from language import t
+
 FAST, DETAILED = 1536 * 864, 2048 * 1152  # pixels drawn at most
 DEFAULT = "1920x1080"
 SIZES = [
@@ -37,8 +39,8 @@ def options():
 
 
 PICKER = f'''<div class="imgopts" id="imgOpts" data-noi18n>
-        <label>Size <select id="imgSize">{options()}</select></label>
-        <label>Quality <select id="imgQuality"><option value="fast">Fast</option><option value="detailed">Detailed</option></select></label>
+        <label>{t("Size")} <select id="imgSize">{options()}</select></label>
+        <label>{t("Quality")} <select id="imgQuality"><option value="fast">{t("Fast")}</option><option value="detailed">{t("Detailed")}</option></select></label>
         <span id="imgNote"></span>
       </div>
       '''
@@ -61,6 +63,8 @@ async function imgFinish(src,p){
 {const s=$('#imgSize'),q=$('#imgQuality');if(ST.imgSize)s.value=ST.imgSize;if(!s.value)s.value='%s';if(ST.imgQuality)q.value=ST.imgQuality;
   s.onchange=q.onchange=()=>{ST.imgSize=s.value;ST.imgQuality=q.value;saveST();imgNote()};imgNote()}
 ''' % (DETAILED, FAST, FAST, FAST, DEFAULT)
+for text in ("drawn at ", ", then enlarged · ", "about 2-3 min", "about 10-35 s", "the image could not be read", "the image could not be enlarged"):
+    SCRIPT = SCRIPT.replace(text, t(text))
 
 # (text in colibri's page, what replaces it): each must be there exactly once
 EDITS = [
@@ -82,7 +86,7 @@ EDITS = [
     ("a.imageInfo={width:c.width||null,height:c.height||null,",
      "a.imageInfo={width:plan.w,height:plan.h,from:plan.up?plan.dw+'×'+plan.dh:null,"),
     ("if(f.width&&f.height)bits.push(f.width+'×'+f.height);",
-     "if(f.width&&f.height)bits.push(f.width+'×'+f.height);if(f.from)bits.push('enlarged from '+f.from);"),
+     "if(f.width&&f.height)bits.push(f.width+'×'+f.height);if(f.from)bits.push('" + t("enlarged from ") + "'+f.from);"),
 ]
 MARK = "image-sizes.py"
 
@@ -106,20 +110,20 @@ def main():
         now = read(page)
         original = read(page + ".orig") if MARK in now else now
     except (OSError, ValueError, KeyError) as error:
-        print(f"  Image sizes: not added ({error}).")
+        print(t("  Image sizes: not added ({error}).", error=error))
         return
     text = original
     for old, new in EDITS:
         old, new = (s.replace("\n", "\r\n") if "\r\n" in original else s for s in (old, new))
         if text.count(old) != 1:
-            print("  Image sizes: not added, this colibri version has a different page (it works without it).")
+            print(t("  Image sizes: not added, this colibri version has a different page (it works without it)."))
             return
         text = text.replace(old, new)
     if text != now:
         if original is now:
             write(page + ".orig", original)
         write(page, text)
-    print("  Image sizes: Full HD / 2K / 4K picker is in the chat page.")
+    print(t("  Image sizes: Full HD / 2K / 4K picker is in the chat page."))
 
 
 if __name__ == "__main__":

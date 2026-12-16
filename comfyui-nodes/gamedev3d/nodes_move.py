@@ -97,23 +97,31 @@ class Move(IO.ComfyNode):
                 IO.Boolean.Input("in_place", default=False, tooltip="On: the character stays at one spot (for blend spaces). Off: it really walks, the root bone carries the steps (root motion)."),
                 IO.Boolean.Input("loop", default=False, tooltip="Cuts every motion so that its end runs into its beginning without a jump. Good for idle, walk and run, not for an attack."),
                 IO.String.Input("filename_prefix", default="3d/animated", advanced=True),
+                IO.Combo.Input("engine", options=run.ENGINES, default=run.ENGINES[0],
+                               tooltip="Unreal: GLB and FBX with DirectX normal map and ORM.\nUnity: a folder \"Unity\" with an FBX in metres and the textures the way Unity reads them; bring it in with Tools > Local AI > Import.\nWith \"off\" above, Unity still gets the model, without a skeleton."),
             ],
             outputs=[IO.File3DAny.Output(display_name="model_3d")],
             hidden=[IO.Hidden.unique_id],
         )
 
     @classmethod
-    def execute(cls, model_3d, move, motions, seconds, seed, height, in_place, loop, filename_prefix):
-        if move == "off":
+    def execute(cls, model_3d, move, motions, seconds, seed, height, in_place, loop, filename_prefix, engine=run.ENGINES[0]):
+        if move == "off" and "Unity" not in engine:
             return IO.NodeOutput(model_3d)
         blender()                                                       # say it now and not after five minutes
-        who, what = move.split(": ", 1)
+        who, what = move.split(": ", 1) if move != "off" else ("", "")
         clips = read_prompts(motions, seconds) if what == "motion from text" else []
         data = model_3d.get_bytes()
         model = cache("model", hashlib.sha256(data).hexdigest()) + "." + (model_3d.format or "glb")
         if not os.path.exists(model):
             with open(model, "wb") as f:
                 f.write(data)
+
+        if move == "off":
+            name, folder = cls.place(re.sub(r"animated$", "static", filename_prefix))
+            target = os.path.join(folder, "Unity", f"{name}.fbx")
+            cls.build({"model": model, "name": name, "height": height, "outputs": [], "unity": target, "motions": []})
+            return cls.done(f"no skeleton\noutput\\{os.path.relpath(target, folder_paths.get_output_directory())}", model_3d)
 
         # 1. skeleton
         rig = cache("rig", model, who, f"{height:.3f}") + ".npz"
@@ -149,30 +157,45 @@ class Move(IO.ComfyNode):
             run.worker("motion_creature.py", rig, moved, model="The motion step", options={"motions": names, "in_place": in_place})
 
         # 3. files
-        output = folder_paths.get_output_directory()
-        folder, name, *_ = folder_paths.get_save_image_path(filename_prefix, output)
+        name, folder = cls.place(filename_prefix)
+        files = [os.path.join(folder, f"{name}.{kind}") for kind in ("fbx", "glb")] if "Unreal" in engine else [os.path.join(folder, f"{name}.glb")]
+        unity = os.path.join(folder, "Unity", f"{name}.fbx") if "Unity" in engine else None
+        cls.build({"model": model, "rig": rig, "name": name, "fps": 30, "outputs": files, "unity": unity, "root_motion": not in_place,
+                   "person": who == "person", "loop": loop or what.startswith("idle"), "motions": [{"name": n, "file": os.path.join(moved, n + ".npz")} for n in names]})
+        bones = len(np.load(rig)["names"])
+        text = f"{bones} bones" + (f", {len(names)} motion{'s' * (len(names) > 1)}: {', '.join(names)}" if names else "")
+        for p in ([files[0]] if "Unreal" in engine else []) + ([unity] if unity else []):
+            text += f"\noutput\\{os.path.relpath(p, folder_paths.get_output_directory())}"
+        return cls.done(text, Types.File3D(files[-1], "glb"))
+
+    @staticmethod
+    def place(prefix):
+        """A new, numbered folder in output."""
+        folder, name, *_ = folder_paths.get_save_image_path(prefix, folder_paths.get_output_directory())
         number = 1
         while os.path.exists(os.path.join(folder, f"{name}_{number:05}")):
             number += 1
         name = f"{name}_{number:05}"
-        folder = os.path.join(folder, name)
-        os.makedirs(folder)
-        files = [os.path.join(folder, f"{name}.{kind}") for kind in ("fbx", "glb")]
-        job = run.temp("job.json")
-        with open(job, "w", encoding="utf-8") as f:
-            json.dump({"model": model, "rig": rig, "name": name, "fps": 30, "outputs": files, "root_motion": not in_place,
-                       "motions": [{"name": n, "file": os.path.join(moved, n + ".npz")} for n in names]}, f)
-        in_blender("build", job)
-        for p in files:
+        os.makedirs(os.path.join(folder, name))
+        return name, os.path.join(folder, name)
+
+    @staticmethod
+    def build(job):
+        path = run.temp("job.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(job, f)
+        in_blender("build", path)
+        for p in job["outputs"] + [job["unity"]] * bool(job["unity"]):
             if not os.path.exists(p):
                 raise RuntimeError(f"Blender did not write {p}")
-        bones = len(np.load(rig)["names"])
-        text = f"{bones} bones" + (f", {len(names)} motion{'s' * (len(names) > 1)}: {', '.join(names)}" if names else "") + f"\noutput\\{os.path.relpath(files[0], output)}"
+
+    @classmethod
+    def done(cls, text, model):
         print("[gamedev3d] " + text.replace("\n", " -> "))
         if cls.hidden.unique_id:
             from server import PromptServer
             PromptServer.instance.send_progress_text(text, cls.hidden.unique_id)
-        return IO.NodeOutput(Types.File3D(files[1], "glb"))
+        return IO.NodeOutput(model)
 
 
 NODES = [Move]

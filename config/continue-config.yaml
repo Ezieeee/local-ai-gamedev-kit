@@ -64,3 +64,14 @@ mcpServers:
       BLENDERMCP_NO_UPDATE_CHECK: "1"
       BLENDER_MCP_SAFE_MODE: "1"
       VISION_EFFORT: high
+  # Unity: works in the open Unity project (scene, scripts, effects, materials). The project needs the MCP for Unity package,
+  # which "Tools > Local AI > Connect the AI agent" adds and starts. While Unity is closed, this entry does no harm.
+  - name: Unity
+    command: C:\AI\unity-mcp\venv\Scripts\python.exe
+    args:
+      - C:\AI\unity-mcp\vision_proxy.py
+    connectionTimeout: 600000
+    env:
+      DISABLE_TELEMETRY: "1"
+      UNITY_MCP_DISABLE_TELEMETRY: "1"
+      VISION_EFFORT: low

@@ -1,8 +1,8 @@
 {
  "id": "21e7030e-65d3-41d3-b527-344f6e921d64",
  "revision": 0,
- "last_node_id": 336,
- "last_link_id": 1342,
+ "last_node_id": 337,
+ "last_link_id": 1343,
  "nodes": [
   {
    "id": 91,
@@ -1818,22 +1818,20 @@
   },
   {
    "id": 94,
-   "type": "Trellis2UpsampleStage",
+   "type": "GameDev3DUpsample",
    "pos": [
     -310,
     1260
    ],
    "size": [
     300,
-    130
+    160
    ],
    "flags": {},
    "order": 44,
    "mode": 0,
    "properties": {
-    "Node name for S&R": "Trellis2UpsampleStage",
-    "cnr_id": "comfy-core",
-    "ver": "0.33.0"
+    "Node name for S&R": "GameDev3DUpsample"
    },
    "inputs": [
     {
@@ -1868,6 +1866,15 @@
       "name": "target_resolution"
      },
      "link": 1321
+    },
+    {
+     "localized_name": "best_slow",
+     "name": "best_slow",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "best_slow"
+     },
+     "link": 1343
     }
    ],
    "outputs": [
@@ -1899,10 +1906,12 @@
     }
    ],
    "widgets_values": [
-    2048
+    2048,
+    true
    ],
    "widgets_values_named": {
-    "target_resolution": 2048
+    "target_resolution": 2048,
+    "best_slow": true
    }
   },
   {
@@ -2091,22 +2100,20 @@
   },
   {
    "id": 241,
-   "type": "RemeshMesh",
+   "type": "GameDev3DCleanSurface",
    "pos": [
     1910,
     -30
    ],
    "size": [
     390,
-    274
+    60
    ],
    "flags": {},
    "order": 50,
    "mode": 0,
    "properties": {
-    "Node name for S&R": "RemeshMesh",
-    "cnr_id": "comfy-core",
-    "ver": "0.33.0"
+    "Node name for S&R": "GameDev3DCleanSurface"
    },
    "inputs": [
     {
@@ -2114,96 +2121,6 @@
      "name": "mesh",
      "type": "MESH",
      "link": 1070
-    },
-    {
-     "localized_name": "resolution",
-     "name": "resolution",
-     "type": "INT",
-     "widget": {
-      "name": "resolution"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "sign_mode",
-     "name": "sign_mode",
-     "type": "COMFY_DYNAMICCOMBO_V3",
-     "widget": {
-      "name": "sign_mode"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "fill",
-     "name": "sign_mode.fill",
-     "type": "FLOAT",
-     "widget": {
-      "name": "sign_mode.fill"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "qef",
-     "name": "sign_mode.qef",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "sign_mode.qef"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "band",
-     "name": "band",
-     "type": "FLOAT",
-     "widget": {
-      "name": "band"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "project_back",
-     "name": "project_back",
-     "type": "FLOAT",
-     "widget": {
-      "name": "project_back"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "fix_poles",
-     "name": "fix_poles",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "fix_poles"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "smooth_iters",
-     "name": "smooth_iters",
-     "type": "INT",
-     "widget": {
-      "name": "smooth_iters"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "drop_small_components",
-     "name": "drop_small_components",
-     "type": "FLOAT",
-     "widget": {
-      "name": "drop_small_components"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "precluster_max_verts",
-     "name": "precluster_max_verts",
-     "type": "INT",
-     "widget": {
-      "name": "precluster_max_verts"
-     },
-     "link": null
     }
    ],
    "outputs": [
@@ -2219,30 +2136,7 @@
      ]
     }
    ],
-   "widgets_values": [
-    1024,
-    "solid",
-    20,
-    false,
-    1,
-    0,
-    false,
-    20,
-    0.01,
-    20000000
-   ],
-   "widgets_values_named": {
-    "resolution": 1024,
-    "sign_mode": "solid",
-    "sign_mode.fill": 20,
-    "sign_mode.qef": false,
-    "band": 1,
-    "project_back": 0,
-    "fix_poles": false,
-    "smooth_iters": 20,
-    "drop_small_components": 0.01,
-    "precluster_max_verts": 20000000
-   }
+   "widgets_values": []
   },
   {
    "id": 186,
@@ -4745,6 +4639,54 @@
    "flags": {},
    "mode": 0,
    "order": 69
+  },
+  {
+   "id": 337,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    -3940,
+    -96
+   ],
+   "size": [
+    600,
+    70
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "BOOLEAN",
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      1343
+     ]
+    }
+   ],
+   "title": "11. BEST, BUT SLOW?   true = all the detail that fits on the card,  false = quicker",
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "value": true
+   },
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
   }
  ],
  "links": [
@@ -5666,6 +5608,14 @@
    0,
    336,
    1,
+   "BOOLEAN"
+  ],
+  [
+   1343,
+   337,
+   0,
+   94,
+   5,
    "BOOLEAN"
   ]
  ],

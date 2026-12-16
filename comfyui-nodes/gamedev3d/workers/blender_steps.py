@@ -73,8 +73,8 @@ def image_of(socket, depth=0):
     return next((t for t in (image_of(i, depth + 1) for i in node.inputs) if t), None)
 
 
-def textures_for_unreal(o, folder, name):
-    """Color, normal (DirectX, as Unreal wants it) and ORM as PNG files. Color and normal also go into the FBX, which needs real file names."""
+def write_textures(o, folder, name, unity=False):
+    """PNG files. Unreal: color, normal (DirectX) and ORM. Unity: color, normal (OpenGL), metallic + smoothness in alpha, occlusion. Color and normal also go into the FBX, which needs real file names."""
     def save(image, pixels, kind, part):
         new = bpy.data.images.new(f"T_{name}{part}_{kind}", *image.size, alpha=True)
         new.colorspace_settings.name = image.colorspace_settings.name
@@ -106,22 +106,39 @@ def textures_for_unreal(o, folder, name):
                 orm[:, 0] = read(occlusion.image)[:, 0]
             orm[:, 1] = a[:, 1] if rough else shader.inputs["Roughness"].default_value
             orm[:, 2] = a[:, 2] if metal else shader.inputs["Metallic"].default_value
-            save(source, orm, "ORM", part)
+            if unity:
+                save(source, np.concatenate([np.repeat(orm[:, :1], 3, 1), np.ones_like(orm[:, :1])], 1), "AO", part)
+                save(source, np.concatenate([np.repeat(orm[:, 2:3], 3, 1), 1 - orm[:, 1:2]], 1).astype(np.float32), "MS", part)
+            else:
+                save(source, orm, "ORM", part)
         if normal:
             a = read(normal.image)
-            a[:, 1] = 1 - a[:, 1]                                       # glTF has green upwards, Unreal downwards
+            if not unity:
+                a[:, 1] = 1 - a[:, 1]                                   # glTF and Unity have green upwards, Unreal downwards
             normal.image = save(normal.image, a, "N", part)
         if color:
             color.image = save(color.image, read(color.image), "BC", part)
 
 
 def build(job):
-    for target in job["outputs"]:                                       # FBX in centimetres (Unreal), GLB in metres
+    for target in [*job["outputs"], *([job["unity"]] if job.get("unity") else [])]:                                        # FBX in centimetres, GLB in metres
+        unity = target == job.get("unity")
         unit = 100. if target.endswith(".fbx") else 1.
         o = load(job["model"])
         scene = bpy.context.scene
         scene.unit_settings.system = "METRIC"
         scene.unit_settings.scale_length = 1 / unit
+        if "rig" not in job:                                            # only for Unity: the model as it is, at its height
+            v = points(o.data)
+            low, high = v.min(0), v.max(0)
+            k = job["height"] * unit / max(high[2] - low[2], 1e-6)
+            o.data.transform(Matrix.Scale(k, 4) @ Matrix.Translation((-(low[0] + high[0]) / 2, -(low[1] + high[1]) / 2, -low[2])))
+            o.name = o.data.name = job["name"]
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            write_textures(o, os.path.join(os.path.dirname(target), "textures"), job["name"], True)
+            bpy.ops.export_scene.fbx(filepath=target, object_types={"MESH"}, mesh_smooth_type="FACE", use_tspace=True, bake_anim=False, path_mode="STRIP", apply_scale_options="FBX_SCALE_NONE")
+            print("SAVED", target, flush=True)
+            continue
         rig = np.load(job["rig"])
         names = [str(n) for n in rig["names"]]
         prefix = job.get("prefix", "")
@@ -222,15 +239,19 @@ def build(job):
             scene.frame_start, scene.frame_end = 1, longest
         os.makedirs(os.path.dirname(target), exist_ok=True)
         if fbx:
-            textures_for_unreal(o, os.path.join(os.path.dirname(target), "textures"), job["name"])
+            write_textures(o, os.path.join(os.path.dirname(target), "textures"), job["name"], unity)
             bpy.ops.export_scene.fbx(filepath=target, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, mesh_smooth_type="FACE", use_tspace=True,
                                      bake_anim=bool(job["motions"]), bake_anim_use_nla_strips=True, bake_anim_use_all_actions=False,
-                                     bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0., path_mode="COPY", embed_textures=True,
+                                     bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0., path_mode="STRIP" if unity else "COPY", embed_textures=not unity,
                                      apply_scale_options="FBX_SCALE_NONE")
         else:
             bpy.ops.export_scene.gltf(filepath=target, export_format="GLB", export_animations=bool(job["motions"]), export_animation_mode="NLA_TRACKS",
                                       export_skins=True, export_def_bones=False, export_tangents=False)
         print("SAVED", target, flush=True)
+    if job.get("unity"):                                                # what the importer in Unity cannot see in an FBX
+        with open(os.path.join(os.path.dirname(job["unity"]), "model.json"), "w", encoding="utf-8") as f:
+            json.dump({"name": job["name"], "person": bool(job.get("person")), "skeleton": "rig" in job, "root_motion": bool(job.get("root_motion")), "loop": bool(job.get("loop")),
+                       "motions": [m["name"] for m in job["motions"]]}, f, indent=2)
 
 
 if __name__ == "__main__":

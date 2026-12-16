@@ -1,14 +1,30 @@
 # Local AI Game Dev Kit
 
-**From one sentence to a textured 3D asset in Unreal Engine, on your own PC.** No subscription, no API key, no cloud.
+[![Arnold Berki on LinkedIn](https://img.shields.io/badge/LinkedIn-Arnold_Berki-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/arnold-berki-b949b7222)
 
-One menu starts everything: an AI agent that builds Blueprints in Unreal and models in Blender, an image
-generator, an image-to-3D generator, and a texture maker that turns a description into a full PBR set.
+Made by **Arnold Berki**. Questions, ideas, or something you built with it? Write to me on [LinkedIn](https://www.linkedin.com/in/arnold-berki-b949b7222).
+
+**From one sentence to a 3D model, a moving character or a visual effect in Unreal Engine or Unity, on your own PC.** No
+subscription, no API key, no cloud.
+
+![Two half-open cardboard boxes and a wicker basket, drawn from one short sentence each](docs/images/text-to-picture.jpg)
+
+*Step one of text to 3D: the pictures the kit drew from "a half-open cardboard box" (twice) and "an empty wooden basket". The 3D model is then made from such a picture.*
+
+One menu starts everything, in English or Hungarian: AI agents that work inside Unreal, Unity and Blender, a 3D generator, an effect
+generator, an image generator, and a texture maker that turns a description into a full PBR set.
 
 ![A portal: concept picture, 3D model and final render, all made on one PC](docs/images/portal-render.jpg)
 
-**New: one picture in, a moving game character out.** Shape, texture, skeleton and animation in one workflow, ready to drag into
-Unreal. The motions below were only *written down* (people) or made by the built-in gaits (animals):
+**New: write down an effect, and use it in your game.** Fire, explosions, spells, smoke: one sentence becomes an animated flipbook, the
+particles around it and a light, imported as a finished Niagara system (Unreal) or Particle System prefab (Unity):
+
+![Campfire, explosion, portal and ice spell, each made from one sentence, recorded in Unity](docs/images/vfx-effects.gif)
+
+[How to make one](#effects-from-text-4) · [Into Unity](#unity)
+
+**One picture or one sentence in, a moving game character out.** Shape, texture, skeleton and animation in one workflow, ready for
+Unreal or Unity. The motions below were only *written down* (people) or made by the built-in gaits (animals):
 
 ![A character made from one picture, moving by text prompts](docs/images/motions.gif)
 
@@ -17,9 +33,12 @@ Unreal. The motions below were only *written down* (people) or made by the built
 | You want | You get | Menu |
 |---|---|---|
 | An AI that works **inside Unreal** (Blueprints, materials, widgets) | Kismet + Qwen4-35B | `1` |
+| An AI that works **inside Unity** (scenes, C# scripts, materials, prefabs) | Continue + MCP for Unity + Qwen4-35B | `1` |
 | An AI that works **inside Blender** and looks at what it made | Continue + MCP for Blender + Qwen4-35B | `1` |
 | A coding assistant in VS Code | Continue + Qwen4-35B | `1` |
 | Pictures from text, up to 4K | Qwen-Image | `3` |
+| **A 3D model from a text**: "a half-open cardboard box" | Z-Image-Turbo + the 3D workflow in ComfyUI | `4` |
+| **A visual effect from a text**: "big campfire", "purple portal" | Z-Image-Turbo + Wan 2.2 in ComfyUI, for Niagara and Unity | `4` |
 | A 3D model from a picture | TripoSG + Direct3D-V3, TRELLIS.2 or Pixal3D in ComfyUI | `4` |
 | **A character that moves**: skeleton, skin weights and animations from a text | the all-in-one workflow in ComfyUI | `4` |
 | A clean model: really flat surfaces with sharp edges, or a mesh of quads | two switches in the 3D workflows | `4` |
@@ -38,7 +57,7 @@ Unreal. The motions below were only *written down* (people) or made by the built
 ```mermaid
 flowchart LR
     menu([AI-MENU.cmd]) --> colibri
-    menu --> comfy[ComfyUI :8188<br/>shape, texture,<br/>skeleton, motion]
+    menu --> comfy[ComfyUI :8188<br/>shape, texture,<br/>skeleton, motion, effects]
     menu --> tex[texture-maker.py]
     colibri[colibri :8000<br/>Qwen4 / Qwen3-Coder / Qwen-Image]
     chat[Browser chat :8790] --> colibri
@@ -50,6 +69,9 @@ flowchart LR
     chat -- picture --> comfy
     comfy -- GLB file --> blender
     comfy -- GLB or FBX file --> unreal[Unreal Engine]
+    comfy -- "unreal-vfx.py" --> unreal
+    comfy -- "Tools > Local AI" --> unity[Unity]
+    cont --> uproxy[unity-mcp] --> unity
     tex -- PNG files --> blender
     tex -- "unreal-import.py" --> unreal
     kismet --- unreal
@@ -59,8 +81,8 @@ Three things worth knowing:
 
 - **Everything talks to one local server**, colibri, at `http://127.0.0.1:8000`. Every model answers to the same name
   (`colibri`), so Kismet, Continue and Blender keep working when you switch models.
-- **Kismet, Blender and ComfyUI do not talk to each other directly.** They meet through files: ComfyUI writes a GLB, the
-  texture maker writes PNGs, and you bring those into Unreal or Blender.
+- **Kismet, Blender and ComfyUI do not talk to each other directly.** They meet through files: ComfyUI writes a model or an effect, the
+  texture maker writes PNGs, and you bring those into Unreal, Unity or Blender.
 - **One model fits on the graphics card at a time.** The menu stops the running one before it starts another.
 
 | Port | What |
@@ -69,6 +91,7 @@ Three things worth knowing:
 | 8790 | colibri: the chat page |
 | 8188 | ComfyUI |
 | 9876 | the Blender add-on |
+| 6400 | the Unity connection (MCP for Unity) |
 
 All of them listen on `127.0.0.1` only, so other computers cannot reach them.
 
@@ -82,18 +105,22 @@ Only the glue: scripts, settings and workflows. The programs and the models are 
 |---|---|
 | `AI-MENU.cmd` | **The menu. Double-click this.** |
 | `texture-maker.py`, `texture-maker.cmd` | PBR texture sets. Drop pictures or GLB files on the `.cmd` |
+| `language.py`, `language_hu.json` | English or Hungarian: menu **L** switches the menu, the tools and the help texts in ComfyUI |
+| `unreal-vfx.py` | Run inside Unreal: turns the effects into finished Niagara systems |
+| `unity-local-ai/` | Unity package: imports effects and models, finished; connects the AI agent with one click |
+| `unity-mcp/` | Lets the local AI work inside Unity, with "eyes" and only the useful tools |
 | `unreal-import.py` | Run inside Unreal: imports the texture sets with the right settings and builds the materials |
 | `image-sizes.py` | Adds the size and quality picker to colibri's chat page |
 | `comfy.ps1`, `wait-ready.py` | Start and stop ComfyUI; wait until a model has loaded (the menu uses them) |
 | `blender-mcp/vision_proxy.py` | Gives the Blender agent "eyes" (see below) |
 | `blender-mcp/setup-blender-addon.py`, `requirements.txt` | Install the Blender connection |
 | `download-3d-models.cmd` | **Downloads the 3D, skeleton and motion models you choose**, and puts the nodes into ComfyUI |
-| `comfyui-workflows/*.json` | The all-in-one workflow, three image-to-3D workflows, and one that animates a model you already have |
+| `comfyui-workflows/English`, `Magyar` | Seven workflows, in English and in Hungarian: text to 3D, text to effect, the all-in-one, three image-to-3D ones, and one that animates a model you already have |
 | `comfyui-workflows/download-models.ps1` | Downloads TRELLIS.2 and Pixal3D for the workflows *3D 1* to *3D 3* |
-| `comfyui-nodes/gamedev3d/` | The four boxes of the all-in-one workflow |
+| `comfyui-nodes/gamedev3d/` | The boxes of the text, all-in-one and effect workflows |
 | `comfyui-nodes/mesh_cleanup.py` | The *flat surfaces* and *quads* switches of the 3D workflows |
 | `config/kismet-settings.json` | Points Kismet at the local server |
-| `config/continue-config.yaml` | Points Continue at the local server and at Blender |
+| `config/continue-config.yaml` | Points Continue at the local server, at Blender and at Unity |
 | `prompts/blender-book.txt` | An example of a long, well-structured Blender prompt |
 | `LICENSE`, `NOTICE.md` | The licence of this kit, and of the parts that come from others |
 
@@ -118,6 +145,13 @@ Installing the tools gives you separate programs. These parts were made for this
   or quads and how many, the texture size, and what should move it. Each step also works alone.
 - **Faces that stay faces.** In a full-length picture the face is tiny, and image-to-3D models lose it. This looks at the face on its own,
   keeps a finer mesh there, and puts the picture's own detail back on the texture.
+- **3D from words.** A small language model describes what you typed, an image model draws it the way the 3D models like it (one object,
+  whole, plain background, characters in a T pose), and the rest of the workflow builds it.
+- **Effects from words.** The way game studios do it: a flipbook for the main part, layers of engine particles (sparks, smoke, shockwave) and a
+  light. A language model plans it, an image model and a video model draw it. Loops are seamless; explosions grow and burn out.
+- **An engine switch.** *Unreal*, *Unity* or both, in the last box: units, normal maps, texture packing and files are then right for it.
+- **Finished in the engine.** One script builds real Niagara systems in Unreal, one menu item builds prefabs in Unity: materials, textures,
+  humanoid avatar, Animator and looping clips included.
 - **Animals that walk.** Idle, walk, trot and run are calculated for the legs, spine, neck and tail of the creature. No model needed.
 - **A settings panel in the 3D workflows**, so you never hunt through nodes: texture on/off, texture size (1024–8192),
   triangle count, shape detail (1024 / 1536 / 2048), steps, variation, model precision.
@@ -145,7 +179,7 @@ Four sets in Blender, each made from one sentence (with real displacement):
 |---|---|---|
 | Graphics card | NVIDIA, 16 GB VRAM | RTX 5070 Ti 16 GB |
 | Memory | 32 GB | 32 GB |
-| Disk | ~135 GB free on an SSD, plus Unreal. Every model of the all-in-one workflow: 50 GB more | NVMe SSD |
+| Disk | ~135 GB free on an SSD, plus the engines. Every model of the ComfyUI workflows: 90 GB more | NVMe SSD |
 | System | Windows 10/11, recent NVIDIA driver | Windows 11 Pro, driver 621.47 |
 
 With less VRAM, use the `-Int8` 3D models and smaller settings; this has not been tested below 16 GB.
@@ -158,6 +192,9 @@ You do not need every part. Skip the ones you do not use:
 | Texture maker | `numpy`, `pillow`, the Qwen-Image model (32.5 GB) |
 | Unreal agent | Unreal Engine 5.6–5.9, the Kismet plugin, the Qwen4 model (38.2 GB) |
 | Blender agent | Blender, VS Code with Continue, the Qwen4 model |
+| Unity agent and importer | Unity 2022.3 or newer (tested with 6000.7, URP and Built-in), VS Code with Continue, the Qwen4 model |
+| 3D from text | the 3D models below and number `6` (20.7 GB) |
+| Effects from text | ComfyUI, numbers `6` and `7` (39 GB) |
 | Image to 3D | ComfyUI (2 GB download), the 3D models (~37 GB, or ~21 GB with `-Int8`) |
 | All in one: character with motion | ComfyUI, Blender (writes the files, does not have to run), the models you choose: [14–62 GB](#the-models-of-the-all-in-one-workflow) |
 
@@ -239,7 +276,8 @@ Options **2** (17.7 GB) and **3** (32.5 GB) download their models the same way, 
 
 You do not need a Kismet account. The profile is called "LM Studio (local)", but it points to colibri: leave it as it is.
 
-For the texture import, also check **Edit → Plugins → Python Editor Script Plugin** is on (restart Unreal if you turn it on).
+For the textures and the effects, also turn on **Edit → Plugins → Python Editor Script Plugin** and, for the effects, **Niagara Toolsets** (comes
+with Unreal 5.8). Restart Unreal afterwards.
 
 ### 6. Blender + Continue
 
@@ -297,14 +335,14 @@ In VS Code, open **Settings**, search for `continue telemetry` and turn it off. 
    [ComfyUI 0.48.0 release](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.48.0).
 2. Unpack it with 7-Zip and rename the folder to `C:\AI\ComfyUI`. This file must exist:
    `C:\AI\ComfyUI\python_embeded\python.exe`
-3. Copy the workflows:
+3. Copy the workflows (two folders, English and Magyar; delete the one you do not need):
 
    ```powershell
-   New-Item -ItemType Directory -Force C:\AI\ComfyUI\ComfyUI\user\default\workflows | Out-Null; Copy-Item C:\AI\comfyui-workflows\*.json C:\AI\ComfyUI\ComfyUI\user\default\workflows
+   New-Item -ItemType Directory -Force C:\AI\ComfyUI\ComfyUI\user\default\workflows | Out-Null; Copy-Item -Recurse -Force C:\AI\comfyui-workflows\English, C:\AI\comfyui-workflows\Magyar C:\AI\ComfyUI\ComfyUI\user\default\workflows
    ```
 
 4. **Double-click `download-3d-models.cmd`.** It puts this kit's nodes into ComfyUI and asks which models you want
-   ([what they are](#the-models-of-the-all-in-one-workflow)). For a first try type `1 2 3`.
+   ([what they are](#the-models-of-the-all-in-one-workflow)). For a first try type `1 2 3`, for effects `6 7`.
 
    It continues where it stopped if it is interrupted, checks every file, and shows what is already installed. Run it again at any time
    for another model. With less than 12 GB VRAM: `.\download-3d-models.cmd --small`
@@ -329,11 +367,13 @@ No other custom nodes are needed.
 | **3** | the skeleton of people | [Make-It-Animatable](https://github.com/jasongzy/Make-It-Animatable) | 2.3 GB | Apache-2.0 | yes |
 | **4** | the skeleton and the steps of animals, monsters, robots | [UniRig](https://github.com/VAST-AI-Research/UniRig) (VAST) | 5.8 GB | MIT, a part of the code GPL-3.0 | yes |
 | **5** | motion from text | [Kimodo](https://github.com/nv-tlabs/kimodo) (NVIDIA), Llama 3 8B (Meta) reads the text | 17.5 GB | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/), [Llama 3 Community License](https://www.llama.com/llama3/license/) | yes, with their conditions |
+| **6** | 3D models from text, and the plan of the effects | [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) (Alibaba), Qwen3 4B | 20.7 GB | Apache-2.0 | yes |
+| **7** | effects (VFX) from text. Needs number 6 too | [Wan 2.2 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) (Alibaba) | 18.1 GB | Apache-2.0 | yes |
 
 They come straight from their makers' pages on Hugging Face and GitHub, always the exact version that was tested. No account is needed.
 **By downloading you accept their licences**, so read the ones of number 5 first. Built with Meta Llama 3.
 
-You want a chair: `1`. A statue of a person: `1 2`. A walking knight: `1 2 3 5`. A running wolf: `1 2 4`.
+You want a chair from a picture: `1`, from a text: `1 6`. A walking knight: `1 2 3 5`. A running wolf: `1 2 4`. Only effects: `6 7`.
 
 <details>
 <summary><b>Other well-known models, and why they are not in the list</b></summary>
@@ -347,7 +387,28 @@ You want a chair: `1`. A statue of a person: `1 2`. A walking knight: `1 2 3 5`.
 
 </details>
 
-### 8. QRemeshify (optional, for the QUADS switch)
+### 8. Unity (optional)
+
+**In each Unity project:** **Window → Package Manager → +  → Install package from disk…**, and choose `C:\AI\unity-local-ai\package.json`. That is all
+for effects and models: a new menu appears, **Tools → Local AI**.
+
+**For the AI agent** (once): VS Code and Continue from step 6, then
+
+```powershell
+py -3 -m venv C:\AI\unity-mcp\venv
+```
+
+```powershell
+C:\AI\unity-mcp\venv\Scripts\python.exe -m pip install -r C:\AI\unity-mcp\requirements.txt
+```
+
+and in Unity **Tools → Local AI → Connect the AI agent**. The first time it asks to add the free package
+[MCP for Unity](https://github.com/CoplayDev/unity-mcp) (MIT) to the project; Unity downloads it from GitHub. It is switched to a local connection,
+and its usage statistics are switched off.
+
+If you copied `continue-config.yaml` before this version, copy it again, or add its *Unity* part to yours.
+
+### 9. QRemeshify (optional, for the QUADS switch)
 
 Only the **QUADS** switch needs it. Everything else works without it. It is a free Blender add-on by ksami (GPL-3.0), and it is
 **not included** in this kit:
@@ -392,7 +453,7 @@ try is different.
 ### Step 2 · Turn it into a 3D model
 
 1. In the menu, press **4**, Enter. This stops the image model and opens ComfyUI in the browser.
-2. On the left, click **Workflows** (or press `W`) and open **3D 1 - one image, TRELLIS.2**.
+2. On the left, click **Workflows** (or press `W`) and open the folder **English**, **3D 1 - one image, TRELLIS.2**.
 3. In the **Load Image** box, click *choose file to upload* and pick the chest. (The box has a red frame until you do.)
 4. On the green **SETTINGS** panel next to it, set these for a quick first try:
 
@@ -496,18 +557,23 @@ And this in Blender (model **1** running, Blender open, VS Code → Continue →
 ### The menu
 
 ```
-1  Qwen4-35B       USE THIS: Unreal/Kismet, Blender, VS Code agent, Unity, reads images too
-2  Qwen3-Coder     simple code chat only (not for Kismet, Blender or agent mode)
+1  Qwen4-35B       USE THIS: Unreal/Kismet, Unity, Blender, VS Code agent, reads images too
+2  Qwen3-Coder     simple code chat only (not for Kismet, Unity, Blender or agent mode)
 3  Qwen-Image      image generation (textures, icons, concept art)
-4  Image to 3D     ComfyUI: picture -> 3D model -> texture -> skeleton -> animation, for Unreal and Blender
-T  Texture set     seamless textures as PNG: color, normal, roughness, height, alpha... for Unreal, Blender
-D  3D models       download the models for 4: shape, texture, skeleton, motion (choose which ones)
+4  3D and effects  ComfyUI: text or picture -> 3D model -> texture -> skeleton -> animation, and text -> VFX
+T  Texture set     seamless textures as PNG: color, normal, roughness, height, alpha... for Unreal, Unity, Blender
+D  Models for 4    download them: shape, texture, skeleton, motion, text to 3D, effects (choose which ones)
 
 5  Stop            stop everything (frees the VRAM)
 6  Status          what is running now
 7  Open chat       in the browser (colibri)
 8  Exit            (whatever is running keeps running in the background)
+L  Magyar          switch the language of this kit
 ```
+
+**Language.** **L** switches the menu, the texture maker, the model downloader and the help texts of the ComfyUI boxes between English and Hungarian
+(restart ComfyUI to see it there). The workflows come in both languages, in two folders, and the Unity window has its own button. ComfyUI,
+Kismet and Continue are other people's programs: they have no Hungarian menus. You may **type** your wishes in either language everywhere.
 
 ### Pictures (3, then 7)
 
@@ -579,28 +645,93 @@ py -3 C:\AI\texture-maker.py --describe "red clay roof tiles" --kind surface --s
 
 `py -3 C:\AI\texture-maker.py --help` lists every option.
 
+### A 3D model from text (4)
+
+**Workflows → English → 3D 5 - MODEL FROM TEXT.** Write what you want in the first green box, press **Run**.
+
+- **kind:** *object* for things, *person (T pose)* for people who will get a skeleton, *creature* for animals and monsters.
+- The drawing appears under the box. Not what you meant? Change the *seed*, or say more: state, material, colour, age ("half open", "rusty", "cracked").
+- **Try the picture first, it takes half a minute:** select box 1 (*SHAPE*), press **Ctrl+M** to switch it off, and **Run** until you like the drawing. Then
+  Ctrl+M again and **Run**: the picture is not made again.
+- It is set up for objects (*TRELLIS.2*, no motion). For a person choose *TripoSG + Direct3D-V3* in box 1 and *person: motion from text* in box 4.
+- A half-open cardboard box took 10 minutes. Open things are really hollow, with walls and an inside. Does a lid or flap close the opening? Take another *seed* whose drawing
+  shows the inside clearly from above.
+-  *detail* is the highest the shape may have: open, hollow or leafy things have so much surface that they would not fit on a 16 GB
+  card, so the box then steps down to a smaller one by itself.
+- **You would rather wait and have it nicer?** Turn on *best, slow* in box 1. It keeps as much detail as fits; the box took 26 minutes instead of 10 and became only a little nicer, so try it quickly first. More that costs only time: texture *size* 8192,
+  *steps* 30 in boxes 1 and 3, more *polygons*.
+
+The other boxes are the same as in the next chapter. Unlike pictures from Qwen-Image (menu 3), **these may go into a commercial game**.
+
+### Effects from text (4)
+
+**Workflows → English → VFX 1 - EFFECT FROM TEXT.** Write the effect in box 1, press **Run**. After 2–3 minutes it plays under box 3.
+
+| Box | Setting | Choices | Good to know |
+|---|---|---|---|
+| **1. Plan** | text | anything, English or your own language | colour, size, speed and mood help: *"small blue sparks when a sword hits metal"* |
+| | time | auto, loop, once | *loop* goes on (fire, aura, portal), *once* plays and disappears (explosion, hit, spell) |
+| | size | metres, 0 = decides by itself | the particles and the light follow it |
+| | own_plan | empty | paste a changed `effect.json` here to set every number by hand |
+| **2. Film** | pictures | 16, 36, 64 | 64 is smooth, 16 is for phones |
+| | detail | 512, 704, 960 | size of the film in pixels |
+| | painted_start | on / off | on: sharper and richer. Off: simpler, but it moves more |
+| **3. Save** | sheet_size | 1024 – 8192 | size of the whole flipbook |
+| | **engine** | Unreal, Unity, Unreal + Unity | which one it is for |
+
+**Not what you wanted?** Another *seed* in box 1 is another plan, in box 2 another film of the same plan.
+
+**Into Unreal 5.8:** **Tools → Execute Python Script…** → `C:\AI\unreal-vfx.py`. Every effect that is not in the project yet becomes
+`/Game/VFX/<Name>/NS_<Name>`: drag it into the level, or play it with *Spawn System at Location*. It is an ordinary Niagara system with one emitter for
+each layer, so you can open it and change anything. To bring one in again, type this in the **Output Log** with *Cmd* switched to *Python*:
+`C:/AI/unreal-vfx.py Campfire`
+
+**Into Unity:** **Tools → Local AI → Import everything new** (or *Import effects and models…* to choose). You get a prefab in `Assets/LocalAI/Effects`: drag it
+into the scene, or `Instantiate` it from a script; one-time effects can be played again with `GetComponent<ParticleSystem>().Play(true)`.
+Effects that float (portal, aura) have their origin in the middle: raise them by half their size. Works with
+URP and the Built-in pipeline.
+
+**Sharper:** *detail* 960 and *sheet_size* 8192 (the texture takes about 90 MB of VRAM instead of 22 MB), or fewer pictures: 6 × 6 pictures on a 4096 sheet
+give each picture 682 pixels instead of 512.
+
+**What it is good for, and what not:**
+
+| Good | Not with this |
+|---|---|
+| fire, explosions, smoke, gas, dust, steam | beams and lightning between two moving points |
+| portals, auras, magic circles, hits, muzzle flashes | sword trails, effects that stick to a body |
+| spells: cast, flight, impact as three effects that your code plays one after the other | flowing water, anything you walk through and look at from inside |
+
+Like most game effects these are pictures that turn towards the camera, with a few of them over each other for depth, and real engine particles around
+them. It is not a 3D fluid simulation: for a fire that fills the screen from every side, use Niagara Fluids or EmberGen.
+
 ### A moving character from a picture (4)
 
-**Workflows → 3D 0 - ALL IN ONE.** Load a picture, set the four green boxes from left to right, press **Run**.
+**Workflows → English → 3D 0 - ALL IN ONE.** Load a picture, set the four green boxes from left to right, press **Run**.
 
 | Box | Setting | Choices | Good to know |
 |---|---|---|---|
 | **1. Shape** | model | `TripoSG + Direct3D-V3`, `TRELLIS.2`, `TripoSG only` | The first for characters, the second for objects, the third is quick and smooth |
 | | detail | 1024, 1536, 2048 | 2048 is only for TRELLIS.2 |
 | | seed | any number | another number = another version |
-| **2. Mesh** | kind | triangles, quads (QRemeshify) | quads need [QRemeshify](#8-qremeshify-optional-for-the-quads-switch) |
+| | best_slow | off / on | only for *TRELLIS.2*: on = a hollow or leafy thing keeps as much detail as the card can hold, and you wait longer |
+| **2. Mesh** | kind | triangles, quads (QRemeshify) | quads need [QRemeshify](#9-qremeshify-optional-for-the-quads-switch) |
 | | polygons | 500 – 20 million | character 50,000–150,000; object 5,000–50,000; Nanite 1,000,000; quads 5,000–50,000 |
 | | face_detail | 1 – 8 | how many times finer the face is than the body |
 | | flat_surfaces | on / off | furniture, crates, houses: on. Characters: off |
 | **3. Texture** | size | off, 1024, 2048, 4096, 8192 | colour, normal, roughness, metallic and ambient occlusion |
 | | picture_detail | 0 – 1 | how much fine detail comes straight from your picture |
-| **4. Skeleton and motion** | move | off, person, creature | see below |
+| **4. Skeleton and motion** | move | off, person, creature; *skeleton only* or with motion | see below |
 | | motions | one per line | see below |
-| | height | metres | the model has this size in Unreal |
+| | height | metres | the model has this size in the engine |
 | | in_place, loop | on / off | *in_place* for blend spaces, *loop* for idle, walk and run |
+| | **engine** | Unreal, Unity, Unreal + Unity | **which engine it is for**, see *Results* |
 
 The **number of vertices** is not a setting of its own, it follows from the polygons: about half as many as triangles, about as many as quads.
 After a run it is shown on box 2.
+
+**A skeleton without any animation:** *person: skeleton only* (52 bones with fingers and Mixamo names, so Mixamo animations fit) or *creature: skeleton only*. For
+a finished model of your own, the same in **3D 4**.
 
 **Motions from text** (a person): one line is one animation, in English.
 
@@ -623,11 +754,16 @@ Another *seed* gives another take.
 - `animated_…\animated_….fbx`: the same as FBX in centimetres, for programs and pipelines that want FBX. It starts with a short `bind_pose`
   animation, which you can delete after the import.
 - `animated_…\textures`: color, normal (DirectX) and ORM as PNG, for your own materials.
+- `animated_…\Unity` (with *engine* on Unity): an FBX in metres, and the textures the way Unity reads them (OpenGL normal, metallic with smoothness).
 
 **Into Unreal:** make a folder in the Content Browser, drag the `.glb` into it, leave *Skeletal Meshes* and *Animations* on, **Import**. You get a
 Skeletal Mesh, a Skeleton, a Physics Asset, one Animation Sequence for each line you wrote, and a finished material. The character has the height
 you set on box 4. For a blend space or your own movement code turn on *in_place* before the run; with it off, the root bone carries the steps, so
 tick *Enable Root Motion* in the Animation Sequence.
+
+**Into Unity:** set *engine* to *Unity*, run, then in Unity **Tools → Local AI → Import everything new**. You get a prefab in `Assets/LocalAI/Models` with a
+finished material, a **Humanoid** avatar (so animations from the Asset Store and Mixamo fit too), and an Animator Controller with one state for each motion;
+idle, walk and run loop. An animal gets a Generic rig. Do not drag the GLB into Unity: without this importer the textures and the avatar are not set up.
 
 Only the boxes you changed run again: a new text needs no new model. **Your own model** (GLB, FBX, OBJ): use the workflow *3D 4*.
 
@@ -649,6 +785,7 @@ Good enough for games, prototypes and background characters. For close-ups of a 
 | **3D 2 - several views** | Front + side (+ back, + other side). The back comes from your picture, not from a guess | free for commercial use, see [Licences](#licences-read-this-before-you-sell-a-game) |
 | **3D 3 - one image, Pixal3D** | One picture, closer to its colors and proportions | **non-commercial only** |
 | **3D 4 - skeleton and motion for your own model** | A GLB, FBX or OBJ you already have | free for commercial use |
+| **3D 5 - MODEL FROM TEXT** | No picture, only words, see above | free for commercial use |
 
 The settings panel of 3D 1, 2 and 3:
 
@@ -664,8 +801,9 @@ The settings panel of 3D 1, 2 and 3:
 | 6 | VARIATION | 42 | another number gives another result |
 | 7 | MODEL | `bf16` | `int8` is faster and needs less VRAM |
 | 8 | FLAT SURFACES + SHARP EDGES? | `false` | `true` for furniture, crates, houses. `false` for characters and curved shapes |
-| 9 | QUADS? | `false` | `true` = rebuild with QRemeshify ([install it first](#8-qremeshify-optional-for-the-quads-switch)) |
+| 9 | QUADS? | `false` | `true` = rebuild with QRemeshify ([install it first](#9-qremeshify-optional-for-the-quads-switch)) |
 | 10 | QUAD COUNT | 10,000 | used only with 9. About this many; 3,000–30,000 is a good range |
+| 11 | BEST, BUT SLOW? | `true` | `true` = all the detail that fits on the graphics card. `false` = hollow, open or leafy things step down to a quicker detail. Simple things look the same either way |
 
 **Which of the two switches?** They work alone and together, with or without a texture:
 
@@ -708,7 +846,7 @@ component of BP_Sword."* The automatic UVs have many small islands, so for a til
 **It can** create and edit Blueprints (events, variables, functions, nodes, components), compile them, and make UMG widgets, structs,
 enums, materials, material instances and Animation Blueprints.
 
-**It cannot** import files, make Niagara effects, or start the game. You do those.
+**It cannot** import files or start the game, and it does not make effects. For those: `unreal-import.py`, and [effects from text](#effects-from-text-4) with `unreal-vfx.py`.
 
 - Try it on a test Blueprint first, and keep your project in version control.
 - Use full asset paths: right-click an asset → *Copy Reference*.
@@ -721,6 +859,29 @@ Kismet also has an MCP server (`http://127.0.0.1:8323/mcp`), so the agent in Con
 It needs the token from `%USERPROFILE%\.kismet\mcp_token` (keep it secret, never commit it) and permission to edit, given in the
 Unreal console. See [Kismet's MCP documentation](https://kismetai.io/docs/mcp-server).
 </details>
+
+### Unity
+
+**Effects and models** need no agent: see the two *Into Unity* parts above. All of it is under **Tools → Local AI**:
+
+| Menu item | What it does |
+|---|---|
+| Import everything new | every effect and model that is not in the project yet |
+| Import effects and models… | a list to choose from; here you can also set the output folder of ComfyUI and the language |
+| Connect the AI agent | lets the local AI work in this project |
+
+**The AI agent** is what Kismet is for Unreal. It creates and changes objects, components, materials and prefabs, writes C# scripts, reads the Console and fixes
+the errors, and looks at the scene.
+
+1. Menu **1**. In Unity: **Tools → Local AI → Connect the AI agent**. From then on it connects by itself when the project opens.
+2. VS Code → **Continue** → **Agent** mode.
+3. Say what you want, and say *in Unity*: *"In the open Unity scene make a 10×10 m floor and a red ball above it that falls and bounces. Then look at it."*
+
+- It can also bring in and place what you made: *"Import everything new from Local AI, and put the Campfire effect in the middle of the floor."*
+- Continue asks before every step. To stop that: gear → **Tools** → **Unity** → *Automatic* for the ones you trust. `execute_code` runs any C# in
+  the editor, and `delete_script` deletes files: leave those on *Ask First*, and keep your project in version control.
+- The kit passes on 23 of the 48 tools, so that the local model has room to think. The ones that need paid keys (`generate_model`, `generate_image`…) are left out. To
+  change the list, set `UNITY_TOOLS` in the Continue settings.
 
 ### Blender with Continue (1)
 
@@ -738,7 +899,7 @@ Unreal console. See [Kismet's MCP documentation](https://kismetai.io/docs/mcp-se
 ### VS Code (1)
 
 Open Continue and ask, or select code and press Ctrl+I. There are two entries for the same model: *thorough* (the default) and
-*maximum*, which thinks longer. Unity C# works the same way.
+*maximum*, which thinks longer. Unity C# works the same way; to let it work in the Unity editor itself, see [Unity](#unity).
 
 ---
 
@@ -759,6 +920,10 @@ On the test machine (RTX 5070 Ti 16 GB, 32 GB RAM):
 | All in one (3D 0): character, TripoSG + Direct3D-V3 at 1536, 100,000 triangles, 4096 texture, skeleton and four 5-second motions | 5 min 41 s |
 | Skeleton and one motion for a finished model (3D 4) | 46 s |
 | The result in Unreal 5.8: skeletal mesh, textures and all animations from the GLB, right size, T-pose as reference pose | imports without a warning |
+| Picture for a 3D model from text (3D 5) | 32 s |
+| 3D model from text: half-open cardboard box, TRELLIS.2 (stepped down to 1024), 4096 textures | 9 min 47 s |
+| Effect from text, 64 pictures, 4096 sheet | 2 min – 2 min 40 s |
+| One effect into Unreal 5.8 as a Niagara system | ~9 s |
 | Kismet: a simple Blueprint | ~25 s |
 | Blender agent: a sphere and a light | 9 s |
 | Blender agent: one look at the viewport | ~50 s |
@@ -772,6 +937,7 @@ Running on your own PC is free. **What you may do with the results depends on th
 | Part | Licence | Results in a commercial game? |
 |---|---|---|
 | **Qwen-Image-2.1-Turbo** (menu 3, and **T** from a description) | Qwen Research Licence | **No.** It allows research and evaluation only. This includes textures, and 3D models made from its pictures |
+| Z-Image-Turbo, Qwen3 4B, Wan 2.2 (3D 5 and VFX 1) | Apache-2.0 | Yes |
 | TRELLIS.2 (3D 1) | MIT, with Meta's DINOv3 licence | Yes |
 | TripoSG, Direct3D-V3, StableNormal (3D 0) | MIT, MIT with Meta's DINOv3 licence, Apache-2.0 | Yes |
 | Make-It-Animatable, UniRig (skeletons) | Apache-2.0, MIT | Yes |
@@ -780,19 +946,19 @@ Running on your own PC is free. **What you may do with the results depends on th
 | Pixal3D + MoGe-2 (3D 3) | MoGe-2: CC BY-NC-SA 4.0 | **No** |
 | Qwen4-35B, Qwen3-Coder | Apache-2.0 | Yes |
 
-**For a commercial game, start from a picture you may use:** your own photo or drawing, or a CC0 picture (for example from
+**For a commercial game, start from a text** (*3D 5*, *VFX 1*) **or from a picture you may use:** your own photo or drawing, or a CC0 picture (for example from
 [Poly Haven](https://polyhaven.com) or [ambientCG](https://ambientcg.com)). The texture maker and TRELLIS.2 then work without
 Qwen-Image.
 
 The programs: colibri, Kismet and Continue are Apache-2.0, ComfyUI is GPL-3.0, MCP for Blender and [QRemeshify](https://github.com/ksami/QRemeshify)
-are GPL-3.0-or-later. None of them are included here. Their licence covers the programs, not the models you make with them. Licences change: check the model's own page. This is a summary, not legal advice.
+are GPL-3.0-or-later, MCP for Unity is MIT. None of them are included here. Their licence covers the programs, not the models you make with them. Licences change: check the model's own page. This is a summary, not legal advice.
 
 **This kit itself** is under the [MIT License](LICENSE): use it and change it freely, keep the copyright line, and there is no
 warranty. The workflows come from ComfyUI's templates, and the example pictures are not MIT: see [NOTICE.md](NOTICE.md).
 
 **Use it at your own risk.** AI agents change real projects and files, and they make mistakes. Keep backups or version control.
 
-This is an unofficial project. It is not connected to Epic Games, the Blender Foundation, or the makers of the other tools.
+This is an unofficial project. It is not connected to Epic Games, Unity Technologies, the Blender Foundation, or the makers of the other tools.
 
 ---
 
@@ -803,6 +969,7 @@ After the downloads, everything works without internet, and no key is stored any
 - **Kismet** also lists paid providers (OpenAI, Anthropic, Google). Do not choose them. Without a key they cannot run.
 - **Continue** only has the local model in its settings.
 - **The Blender add-on** has paid generators (Hyper3D, Tripo, Meshy and others). They are off; leave them off. Poly Haven is free.
+- **MCP for Unity** has usage statistics; the kit switches them off on both sides. Its paid generators are not passed on to the agent.
 - **ComfyUI** starts with `--offline`, so its paid cloud nodes are not even loaded.
 - **colibri's** chat page has a web search button. It is off unless you turn it on.
 
@@ -834,9 +1001,16 @@ Never commit the files in `%USERPROFILE%\.kismet`: they contain your tokens.
 | 3D: red *1. Shape … 4. Skeleton* boxes | Run `download-3d-models.cmd` once (it copies the nodes), then restart ComfyUI |
 | 3D: the PC freezes or restarts | RAM is full at maximum settings. Close everything else, or use lower settings |
 | 3D: *MeshCleanup* boxes are missing (red) | Run `download-3d-models.cmd` once (it copies the nodes), then restart ComfyUI |
-| 3D: "QUADS needs QRemeshify" | [Install it](#8-qremeshify-optional-for-the-quads-switch), or set 9 to `false` |
+| 3D: "QUADS needs QRemeshify" | [Install it](#9-qremeshify-optional-for-the-quads-switch), or set 9 to `false` |
 | 3D: "QRemeshify could not rebuild this model" | Set 9 to `false`, or try another number in 6 |
 | 3D: a curved part became angular | That is setting 8. Turn it off for round and organic shapes |
+| Effect: too little movement | Turn *painted_start* off in box 2, or try another seed |
+| Effect: cut off at the edge, or with something on the floor | Another seed in box 2. Say "floating" or "seen from the side" in the text |
+| Unreal: "switch on the plugin Niagara Toolsets" | Edit → Plugins → *Niagara Toolsets* and *Python Editor Script Plugin*, then restart. Unreal 5.8 or newer |
+| Unity: no **Tools → Local AI** menu | Add the package again (installation step 8), and look in the Console for red errors |
+| Unity: "Nothing here yet" | *engine* was on *Unreal*. Set it to *Unity* in the last box and run again: only that box runs |
+| Unity: the effect is pink | The shader was not compiled yet: right-click `unity-local-ai/Runtime` → *Reimport* |
+| Continue shows no Unity tools | Is the project open and connected (**Tools → Local AI → Connect the AI agent**)? Then Ctrl+Shift+P → **Developer: Reload Window** |
 | ComfyUI does not start | Its own window, minimized on the taskbar, shows the error |
 
 ---
@@ -856,6 +1030,7 @@ Kismet and ComfyUI: replace their folders with the new version. Keep `ComfyUI\Co
 | Kismet | `…\UE_5.8\Engine\Plugins\Marketplace\KismetAI`, `%USERPROFILE%\.kismet` |
 | Continue | uninstall it in VS Code, then `%USERPROFILE%\.continue` |
 | Blender add-on | Blender → Preferences → Add-ons → *MCP for Blender* → Uninstall; `C:\AI\blender-mcp` |
+| Unity package | Package Manager → *Local AI Game Dev Kit* and *MCP for Unity* → Remove; `C:\AI\unity-mcp` |
 | QRemeshify | Blender → Preferences → Add-ons → *QRemeshify* → Uninstall |
 | Variables | Windows → *Edit environment variables for your account*: the five from installation step 3 |
 
@@ -865,8 +1040,9 @@ Kismet and ComfyUI: replace their folders with the new version. Keep `ComfyUI\Co
 
 [colibri](https://github.com/JustVugg/colibri) · [Kismet](https://github.com/kismetai-io/Kismet) ·
 [ComfyUI](https://github.com/Comfy-Org/ComfyUI) · [Continue](https://github.com/continuedev/continue) · MCP for Blender ·
+[MCP for Unity](https://github.com/CoplayDev/unity-mcp) ·
 [QRemeshify](https://github.com/ksami/QRemeshify) by ksami, built on [QuadWild Bi-MDF](https://github.com/cgg-bern/quadwild-bimdf) ·
-[Blender](https://www.blender.org) · the makers of Qwen, TRELLIS.2, Pixal3D, TripoSG, Direct3D-V3, StableNormal,
+[Blender](https://www.blender.org) · the makers of Qwen, Z-Image, Wan, TRELLIS.2, Pixal3D, TripoSG, Direct3D-V3, StableNormal,
 Make-It-Animatable, UniRig, Kimodo and Llama 3
 
 ---

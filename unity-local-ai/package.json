@@ -1,0 +1,10 @@
+{
+  "name": "com.ezieeee.local-ai-gamedev-kit",
+  "version": "1.0.0",
+  "displayName": "Local AI Game Dev Kit",
+  "description": "Brings effects (Particle System) and models (with skeleton and motions) made by the local AI kit into Unity, finished: materials, textures, prefab, Animator. Built-in pipeline and URP.",
+  "unity": "2022.3",
+  "author": { "name": "Arnold Berki", "url": "https://github.com/Ezieeee/local-ai-gamedev-kit" },
+  "license": "MIT",
+  "dependencies": { "com.unity.modules.particlesystem": "1.0.0", "com.unity.modules.animation": "1.0.0", "com.unity.modules.jsonserialize": "1.0.0" }
+}

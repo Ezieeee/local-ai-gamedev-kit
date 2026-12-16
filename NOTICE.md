@@ -4,7 +4,7 @@ The scripts, settings and texts of this kit are under the [MIT License](LICENSE)
 
 ## ComfyUI workflows
 
-The files `3D 1`, `3D 2` and `3D 3` in `comfyui-workflows/` are changed versions of workflow templates by Comfy Org
+The files `3D 1`, `3D 2` and `3D 3` in `comfyui-workflows/English` and `comfyui-workflows/Magyar` are changed versions of workflow templates by Comfy Org
 (https://github.com/Comfy-Org/workflow_templates), used under this licence:
 
 ```
@@ -79,10 +79,15 @@ Nothing of them is in this repository. The script downloads them, and the source
 | [Kimodo](https://github.com/nv-tlabs/kimodo) (NVIDIA) | Apache-2.0 (code), [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) (model) |
 | Meta Llama 3 8B Instruct | [Meta Llama 3 Community License](https://www.llama.com/llama3/license/), Copyright (c) Meta Platforms, Inc. All Rights Reserved. **Built with Meta Llama 3** |
 | [LLM2Vec](https://github.com/McGill-NLP/llm2vec) adapters (McGill NLP) | MIT, on top of Llama 3 |
+| [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) (Alibaba Tongyi) | Apache-2.0 |
+| [Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B) (Alibaba), its text encoder and the planner of the effects | Apache-2.0 |
+| [Wan 2.2 TI2V 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) (Alibaba) | Apache-2.0 |
 
 ## Example pictures
 
-The pictures in `docs/images/` are **not** under the MIT License. They were made with, or from pictures made with,
+`vfx-effects.gif` and `text-to-picture.jpg` in `docs/images/` were made with Apache-2.0 models (Z-Image-Turbo, Wan 2.2) and are free to use.
+
+The other pictures in `docs/images/` are **not** under the MIT License. They were made with, or from pictures made with,
 Qwen-Image-2.1-Turbo, under the Qwen Research License Agreement (Copyright (c) 2026 Hangzhou Tongyi Laboratory
 Technology Co., Ltd.). They are here only to show and evaluate what the tools do. Do not use them commercially.
 
@@ -97,8 +102,9 @@ None of them are included. You download them from their makers and accept their 
 | [Continue](https://github.com/continuedev/continue) | Apache-2.0 |
 | [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | GPL-3.0 |
 | [MCP for Blender](https://pypi.org/project/mcp-for-blender/) | GPL-3.0-or-later |
+| [MCP for Unity](https://github.com/CoplayDev/unity-mcp), Coplay | MIT |
 | [QRemeshify](https://github.com/ksami/QRemeshify) by ksami ([Gumroad](https://ksami.gumroad.com/l/QRemeshify)), built on [QuadWild Bi-MDF](https://github.com/cgg-bern/quadwild-bimdf) and [QuadWild](https://github.com/nicopietroni/quadwild) | GPL-3.0-or-later |
-| Unreal Engine, Blender, Visual Studio Code | their own licences |
+| Unreal Engine, Unity, Blender, Visual Studio Code | their own licences |
 
 `image-sizes.py` adds the size picker to the copy of colibri's chat page on your own PC. To find the right places, it quotes a few
 short lines of that page (Apache-2.0). The original page is kept beside it as `index.html.orig`.
@@ -110,5 +116,5 @@ The licences of the AI models are in the [README](README.md#licences-read-this-b
 
 ## Names
 
-Unreal Engine, Blender, Kismet, ComfyUI, Continue, colibri, QRemeshify, QuadWild, Qwen, TRELLIS.2, Pixal3D, NVIDIA and other names belong to their
+Unreal Engine, Unity, MCP for Unity, Blender, Kismet, ComfyUI, Continue, colibri, QRemeshify, QuadWild, Qwen, Z-Image, Wan, TRELLIS.2, Pixal3D, NVIDIA and other names belong to their
 owners. This is an unofficial project. It is not made, sponsored or endorsed by any of them.

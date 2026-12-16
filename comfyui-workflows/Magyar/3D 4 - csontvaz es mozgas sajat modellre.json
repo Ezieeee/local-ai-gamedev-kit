@@ -1,0 +1,353 @@
+{
+  "id": "96079100-c243-5170-b5bc-809f66e5d2f4",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -1120,
+        40
+      ],
+      "size": [
+        560,
+        330
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## Csontváz és mozgás egy kész modellre\nVálassz egy GLB, FBX vagy OBJ fájlt, add meg, mi az (ember = person, állat = creature) és milyen magas, majd **Run**.\nA modell előre nézzen (GLB-ben +Z), embernél a karok álljanak el a testtől.\nEredmény: `ComfyUI\\output\\3d\\animated_...`, GLB (ezt húzd be az Unrealbe) és FBX."
+      ],
+      "widgets_values_named": {
+        "text": "## Csontváz és mozgás egy kész modellre\nVálassz egy GLB, FBX vagy OBJ fájlt, add meg, mi az (ember = person, állat = creature) és milyen magas, majd **Run**.\nA modell előre nézzen (GLB-ben +Z), embernél a karok álljanak el a testtől.\nEredmény: `ComfyUI\\output\\3d\\animated_...`, GLB (ezt húzd be az Unrealbe) és FBX."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "Load3DAdvanced",
+      "pos": [
+        -520,
+        40
+      ],
+      "size": [
+        480,
+        640
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model_file",
+          "name": "model_file",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model_file"
+          }
+        },
+        {
+          "localized_name": "viewport_state",
+          "name": "viewport_state",
+          "type": "LOAD_3D",
+          "link": null,
+          "widget": {
+            "name": "viewport_state"
+          }
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "model_file": "",
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      },
+      "title": "Saját modell (GLB, FBX, OBJ)"
+    },
+    {
+      "id": 3,
+      "type": "GameDev3DMove",
+      "pos": [
+        0,
+        40
+      ],
+      "size": [
+        520,
+        590
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "*",
+          "link": 1,
+          "label": "3D modell"
+        },
+        {
+          "localized_name": "move",
+          "name": "move",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "move"
+          },
+          "label": "mi mozgassa"
+        },
+        {
+          "localized_name": "motions",
+          "name": "motions",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "motions"
+          },
+          "label": "mozgások (soronként egy, angolul)"
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "seconds"
+          },
+          "label": "hossz (mp)"
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          },
+          "label": "változat (seed)"
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          },
+          "label": "magasság (m)"
+        },
+        {
+          "localized_name": "in_place",
+          "name": "in_place",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "in_place"
+          },
+          "label": "egy helyben marad"
+        },
+        {
+          "localized_name": "loop",
+          "name": "loop",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "loop"
+          },
+          "label": "ismételhető (loop)"
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "label": "fájlnév"
+        },
+        {
+          "localized_name": "engine",
+          "name": "engine",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "engine"
+          },
+          "label": "melyik motorhoz"
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            2
+          ],
+          "label": "3D modell"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GameDev3DMove"
+      },
+      "widgets_values": [
+        "person: motion from text",
+        "idle: A person stands relaxed and looks around.\nwalk: A person walks forward at a normal pace.\nrun: A person runs forward.\nattack: A person swings a sword from right to left with both hands.",
+        5.0,
+        1,
+        "fixed",
+        1.8,
+        false,
+        false,
+        "3d/animated",
+        "Unreal"
+      ],
+      "title": "4. CSONTVÁZ ÉS MOZGÁS",
+      "color": "#1f6b2e",
+      "bgcolor": "#2c8a3e"
+    },
+    {
+      "id": 4,
+      "type": "Preview3DAdvanced",
+      "pos": [
+        560,
+        40
+      ],
+      "size": [
+        900,
+        900
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "link": 2
+        },
+        {
+          "localized_name": "viewport_state",
+          "name": "viewport_state",
+          "type": "LOAD_3D",
+          "link": null,
+          "widget": {
+            "name": "viewport_state"
+          }
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Preview3DAdvanced"
+      },
+      "widgets_values": [
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      },
+      "title": "Csontvázzal és mozgással (output\\3d\\animated_...)"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "FILE_3D"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "FILE_3D"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        1180,
+        120
+      ]
+    }
+  },
+  "version": 0.4
+}

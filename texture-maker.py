@@ -34,6 +34,8 @@ import urllib.request
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
+from language import t
+
 API = "http://127.0.0.1:8000/v1"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures")
 PROMPTS = {
@@ -67,7 +69,7 @@ def draw(prompt, side, seed):
                                      {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=1200) as r:
         answer = json.load(r)
-    print(f"  drawn, seed {answer['colibri']['seed']}")
+    print(t("  drawn, seed {seed}", seed=answer["colibri"]["seed"]))
     return Image.open(io.BytesIO(base64.b64decode(answer["data"][0]["b64_json"])))
 
 
@@ -176,7 +178,7 @@ def maps_from_picture(picture, kind, size, tile, with_glow, strength=1.0, invert
         kind = "cutout" if transparent else "surface"
     if kind == "cutout":
         if not transparent:
-            print("  NOTE: this picture has no transparent part, so its opacity map is all white.")
+            print(t("  NOTE: this picture has no transparent part, so its opacity map is all white."))
         side = max(rgba.shape[:2])  # a square canvas, the object in the middle
         canvas = np.zeros((side, side, 4), np.float32)
         y, x = (side - rgba.shape[0]) // 2, (side - rgba.shape[1]) // 2
@@ -372,7 +374,7 @@ def save(name, maps, lit=True):
     for i, tile in enumerate(tiles):
         sheet.paste(tile, (330 * i, top))
     sheet.save(os.path.join(folder, "preview.jpg"), quality=92)
-    print(f"  READY: {folder}  ({', '.join(maps)}; {images['BC'].width} px)")
+    print(t("  READY: {folder}  ({maps}; {width} px)", folder=folder, maps=", ".join(maps), width=images["BC"].width))
     return folder
 
 
@@ -384,12 +386,12 @@ def clean_name(text):
 
 def ask_size(first):
     """first: what plain Enter means."""
-    print("Size:  1 = 512    2 = 1024 (1K)    3 = 2048 (2K)    4 = 4096 (4K)")
+    print(t("Size:  1 = 512    2 = 1024 (1K)    3 = 2048 (2K)    4 = 4096 (4K)"))
     return SIZES.get(ask("Choose", first))
 
 
 def ask(question, default):
-    return input(f"{question} [{default}]: ").strip() or default
+    return input(f"{t(question)} [{t(default)}]: ").strip() or default
 
 
 def from_files(a):
@@ -409,7 +411,7 @@ def from_files(a):
             show(save(a.name or clean_name(os.path.splitext(os.path.basename(path))[0]), maps,
                       lit=not path.lower().endswith(".glb")))
         except (OSError, ValueError, KeyError) as error:
-            print(f"  ERROR: {error}")
+            print(t("  ERROR: {error}", error=error))
             failed = 1
     return failed
 
@@ -443,29 +445,29 @@ def main():
     if a.files:
         return from_files(a)
     if not image_model_ready():
-        print("The image model is not running: start Qwen-Image first (AI-MENU.cmd, 3).")
+        print(t("The image model is not running: start Qwen-Image first (AI-MENU.cmd, 3)."))
         return 1
     questions = False
     if not a.describe:
-        print("Describe the texture (for example: old mossy cobblestone),")
-        a.describe = input("or drop a picture or a GLB model here: ").strip().strip('"')
+        print(t("Describe the texture (for example: old mossy cobblestone),"))
+        a.describe = input(t("or drop a picture or a GLB model here: ")).strip().strip('"')
         if not a.describe:
             return 1
         if os.path.isfile(a.describe):
             a.files = [a.describe]
             a.size = ask_size("as it is" if a.describe.lower().endswith(".glb") else "3")
-            a.glow = ask("Does it glow (emissive map)? y/n", "n").lower().startswith("y")
+            a.glow = ask("Does it glow (emissive map)? y/n", "n").lower().startswith(("y", "i"))
             return from_files(a)
         questions = True
         kinds = {"1": "surface", "2": "metal", "3": "worn", "4": "cutout"}
-        print("  1  surface   stone, wood, fabric, ground... (seamless)")
-        print("  2  metal     bare metal: steel, gold, copper...")
-        print("  3  worn      rusty or painted metal: only the grey parts shine like metal")
-        print("  4  cut-out   leaf, decal, fence... (with opacity)")
+        print(t("  1  surface   stone, wood, fabric, ground... (seamless)"))
+        print(t("  2  metal     bare metal: steel, gold, copper..."))
+        print(t("  3  worn      rusty or painted metal: only the grey parts shine like metal"))
+        print(t("  4  cut-out   leaf, decal, fence... (with opacity)"))
         a.kind = kinds.get(ask("Type", "1"), "surface")
-        a.glow = ask("Does it glow (emissive map)? y/n", "n").lower().startswith("y")
+        a.glow = ask("Does it glow (emissive map)? y/n", "n").lower().startswith(("y", "i"))
         a.size = ask_size("3") or 2048
-        print("Drawing:  1 = fast, ~25 seconds    2 = detailed, 2-3 minutes (worth it for 4K)")
+        print(t("Drawing:  1 = fast, ~25 seconds    2 = detailed, 2-3 minutes (worth it for 4K)"))
         a.detailed = ask("Choose", "1") == "2"
         a.name = clean_name(ask("Name", clean_name(a.describe)))
     a.kind = a.kind or "surface"
@@ -473,16 +475,16 @@ def main():
     while True:
         try:
             if picture is None:
-                print("Drawing...")
+                print(t("Drawing..."))
                 picture = draw(PROMPTS[a.kind].format(a.describe), 1536 if a.detailed else 1152, a.seed)
         except (OSError, ValueError, KeyError) as error:
-            print(f"ERROR: {error}")
+            print(t("ERROR: {error}", error=error))
             return 1
         show(save(name, maps_from_picture(picture, a.kind, a.size or 2048, not a.no_tile, a.glow, a.strength, a.invert)))
         if not questions:
             return 0
-        print("Enter = done    + = stronger relief    - = weaker    i = swap bumps and dents    n = draw another one")
-        answer = input("Look at the preview. Change anything? ").strip().lower()
+        print(t("Enter = done    + = stronger relief    - = weaker    i = swap bumps and dents    n = draw another one"))
+        answer = input(t("Look at the preview. Change anything? ")).strip().lower()
         if answer in ("+", "-"):
             a.strength *= 1.5 if answer == "+" else 1 / 1.5
         elif answer == "i":
