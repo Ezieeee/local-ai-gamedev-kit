@@ -1,0 +1,94 @@
+[
+  {"repo": "VAST-AI/TripoSG", "revision": "2c1c516d22d58db486a058d98d31bb6177344e06", "set": "shape", "files": [
+    {"path": "model_index.json", "to": "gamedev3d/triposg/model_index.json", "size": 525},
+    {"path": "README.md", "to": "gamedev3d/triposg/README.md", "size": 1465},
+    {"path": "feature_extractor_dinov2/preprocessor_config.json", "to": "gamedev3d/triposg/feature_extractor_dinov2/preprocessor_config.json", "size": 436},
+    {"path": "image_encoder_dinov2/config.json", "to": "gamedev3d/triposg/image_encoder_dinov2/config.json", "size": 1104},
+    {"path": "image_encoder_dinov2/model.safetensors", "to": "gamedev3d/triposg/image_encoder_dinov2/model.safetensors", "size": 1217522888, "sha256": "399fba97a95f22c36834418bc69373364a99af3a1153da1c0fb31db567c92e23"},
+    {"path": "scheduler/scheduler_config.json", "to": "gamedev3d/triposg/scheduler/scheduler_config.json", "size": 158},
+    {"path": "transformer/config.json", "to": "gamedev3d/triposg/transformer/config.json", "size": 191},
+    {"path": "transformer/diffusion_pytorch_model.safetensors", "to": "gamedev3d/triposg/transformer/diffusion_pytorch_model.safetensors", "size": 5758280104, "sha256": "9192b5923f7b605b394192809aa2ceb73bf0f4009674d8e3b999b45bb97d4bf2"},
+    {"path": "vae/config.json", "to": "gamedev3d/triposg/vae/config.json", "size": 335},
+    {"path": "vae/diffusion_pytorch_model.safetensors", "to": "gamedev3d/triposg/vae/diffusion_pytorch_model.safetensors", "size": 970685468, "sha256": "a2e667c24927a5a35e5f19fcb4c75890e9399aa966b6db8131d7df733a750c8b"}
+  ]},
+  {"repo": "Stable-X/yoso-normal-v1-8-1", "revision": "4dd7d000d76febb68254ebe27251c2cb79dc1c2a", "set": "shape", "files": [
+    {"path": "model_index.json", "to": "gamedev3d/stable-normal/model_index.json", "size": 294},
+    {"path": "README.md", "to": "gamedev3d/stable-normal/README.md", "size": 974},
+    {"path": "controlnet/config.json", "to": "gamedev3d/stable-normal/controlnet/config.json", "size": 1355},
+    {"path": "controlnet/controlnetvae.py", "to": "gamedev3d/stable-normal/controlnet/controlnetvae.py", "size": 11660},
+    {"path": "controlnet/diffusion_pytorch_model.fp16.safetensors", "to": "gamedev3d/stable-normal/controlnet/diffusion_pytorch_model.fp16.safetensors", "size": 728496840, "sha256": "21480dc74282a13d663da0afaf4b454d03b469045742560cf3f5e9527cd98361"},
+    {"path": "unet/config.json", "to": "gamedev3d/stable-normal/unet/config.json", "size": 1867},
+    {"path": "unet/diffusion_pytorch_model.fp16.safetensors", "to": "gamedev3d/stable-normal/unet/diffusion_pytorch_model.fp16.safetensors", "size": 1731904736, "sha256": "ac542d8fe8e94768c005445c75fd1105b33a1d4064c90b63fb39f4770396bdf1"},
+    {"path": "vae/config.json", "to": "gamedev3d/stable-normal/vae/config.json", "size": 702},
+    {"path": "vae/diffusion_pytorch_model.fp16.safetensors", "to": "gamedev3d/stable-normal/vae/diffusion_pytorch_model.fp16.safetensors", "size": 167335342, "sha256": "3e4c08995484ee61270175e9e7a072b66a6e4eeb5f0c266667fe1f45b90daf9a"}
+  ]},
+  {"repo": "jasongzy/Make-It-Animatable", "revision": "ca0daf6cb164f939e77bf32667513fc7558d5f98", "set": "person", "files": [
+    {"path": "output/best/new/bw.pth", "to": "gamedev3d/make-it-animatable/output/best/new/bw.pth", "size": 424693698, "sha256": "8ff6abc9ed78665513d2dcd7b2d7e8430f6c86335389120281be3bd999d27830"},
+    {"path": "output/best/new/bw_normal.pth", "to": "gamedev3d/make-it-animatable/output/best/new/bw_normal.pth", "size": 429008352, "sha256": "d69d259863af77a06b6c4ee3d1fc2cb8566194fc8fc08cecbcb065bf9fa94818"},
+    {"path": "output/best/new/joints.pth", "to": "gamedev3d/make-it-animatable/output/best/new/joints.pth", "size": 525833771, "sha256": "595587abb2ef9977bc9e49f8221c326da473de8ff1cd8785eb55ac63acde2b8e"},
+    {"path": "output/best/new/joints_coarse.pth", "to": "gamedev3d/make-it-animatable/output/best/new/joints_coarse.pth", "size": 424706373, "sha256": "389e18f92a65e7925c1a940dfff22cc85e9ac4ead17ab4a65fd4ef5d6088b96b"},
+    {"path": "output/best/new/pose.pth", "to": "gamedev3d/make-it-animatable/output/best/new/pose.pth", "size": 525848433, "sha256": "4996440d7d90064516e134e748abacd3b96e17856a7d8a4a245bbeb205402b7e"}
+  ]},
+  {"repo": "VAST-AI/UniRig", "revision": "36842e2b5947e9e60f89275b83208c8e74071c63", "set": "creature", "files": [
+    {"path": "skeleton/articulation-xl_quantization_256/model.ckpt", "to": "gamedev3d/unirig/skeleton/articulation-xl_quantization_256/model.ckpt", "size": 1439617174, "sha256": "d8cf9b42d56e7bc316d293597ecf8c4c39a8631cdd44a261ecf388242fabd0f4"},
+    {"path": "skin/articulation-xl/model.ckpt", "to": "gamedev3d/unirig/skin/articulation-xl/model.ckpt", "size": 4375464854, "sha256": "9d40cf42fb9d4c10d8b373d9f4f557c6fbbc5ebacae7ae6b3dce5a0d8a18bc33"}
+  ]},
+  {"repo": "nvidia/Kimodo-SOMA-RP-v1.2", "revision": "0e3c89024d896064b6851201373f7834784a386b", "set": "text", "files": [
+    {"path": "config.yaml", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/config.yaml", "size": 675},
+    {"path": "LICENSE", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/LICENSE", "size": 10229},
+    {"path": "model.safetensors", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/model.safetensors", "size": 1133177724, "sha256": "fdcef624140a12c0a4840192ce0b75cafb4e73228a893da3864b4a990d3e919e"},
+    {"path": "README.md", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/README.md", "size": 13003},
+    {"path": "stats/motion/body/mean.npy", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/stats/motion/body/mean.npy", "size": 3040, "sha256": "d42f35f8bb7ef52fdec66ae29c5cf590bd038f4f1aabd2d560d1d0f78663ed6f"},
+    {"path": "stats/motion/body/std.npy", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/stats/motion/body/std.npy", "size": 3040, "sha256": "965bbad497726ef4e6c46b519827e2cbcb29f974214b25718d20a725b82279ed"},
+    {"path": "stats/motion/global_root/mean.npy", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/stats/motion/global_root/mean.npy", "size": 168, "sha256": "6c110980f9a0386e57a8c186f8eac7f55dc05bade92f44c4b391450ada598da1"},
+    {"path": "stats/motion/global_root/std.npy", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/stats/motion/global_root/std.npy", "size": 168, "sha256": "fb15aeed7143f5f0754611f0acf5fa5f55d1f6492a49c23e490fc62f7bf11fb0"},
+    {"path": "stats/motion/local_root/mean.npy", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/stats/motion/local_root/mean.npy", "size": 160, "sha256": "4c36e8e33d6d51e6c8206ac796a52b7b3a4da7f0dc49ebdbb4f130178e3e9d31"},
+    {"path": "stats/motion/local_root/std.npy", "to": "gamedev3d/kimodo/Kimodo-SOMA-RP-v1.2/stats/motion/local_root/std.npy", "size": 160, "sha256": "5f57b41f51ced7832cffa81702f6e04d8694e16475c184baec6c8be0e98c8dba"}
+  ]},
+  {"repo": "NousResearch/Meta-Llama-3-8B-Instruct", "revision": "53346005fb0ef11d3b6a83b12c895cca40156b6c", "set": "text", "files": [
+    {"path": "config.json", "to": "gamedev3d/kimodo/text-encoder/config.json", "size": 654},
+    {"path": "LICENSE", "to": "gamedev3d/kimodo/text-encoder/LICENSE", "size": 7801},
+    {"path": "model-00001-of-00004.safetensors", "to": "gamedev3d/kimodo/text-encoder/model-00001-of-00004.safetensors", "size": 4976698672, "sha256": "d8cf9c4d0dd972e1a2131bfe656235ee98221679711a3beef6d46dadf0f20b5c"},
+    {"path": "model-00002-of-00004.safetensors", "to": "gamedev3d/kimodo/text-encoder/model-00002-of-00004.safetensors", "size": 4999802720, "sha256": "8d4782b4a69ef03845159ce1a15e272aadaaf134dc138d68f616098e8531729c"},
+    {"path": "model-00003-of-00004.safetensors", "to": "gamedev3d/kimodo/text-encoder/model-00003-of-00004.safetensors", "size": 4915916176, "sha256": "3acdd690e65c24f42a24581b8467af98bd3ca357444580f8012aacd2bd607921"},
+    {"path": "model-00004-of-00004.safetensors", "to": "gamedev3d/kimodo/text-encoder/model-00004-of-00004.safetensors", "size": 1168138808, "sha256": "67e9ad31c8c32abf3a55ee7fc7217b3ecb35fd3c74d98a5bd233e0e4d6964f46"},
+    {"path": "model.safetensors.index.json", "to": "gamedev3d/kimodo/text-encoder/model.safetensors.index.json", "size": 23950},
+    {"path": "special_tokens_map.json", "to": "gamedev3d/kimodo/text-encoder/special_tokens_map.json", "size": 73},
+    {"path": "tokenizer.json", "to": "gamedev3d/kimodo/text-encoder/tokenizer.json", "size": 9085698},
+    {"path": "tokenizer_config.json", "to": "gamedev3d/kimodo/text-encoder/tokenizer_config.json", "size": 50977}
+  ]},
+  {"repo": "McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp", "revision": "31474e395ada192e8ed1586db6be79fb3b70c9c0", "set": "text", "files": [
+    {"path": "adapter_model.safetensors", "to": "gamedev3d/kimodo/text-encoder/mntp/adapter_model.safetensors", "size": 167829552, "sha256": "de9c8736618a13173c6a1623cdef1b75e86c69317f1073ae82cd516ac36a632d"}
+  ]},
+  {"repo": "McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised", "revision": "baa8ebf04a1c2500e61288e7dad65e8ae42601a7", "set": "text", "files": [
+    {"path": "adapter_model.safetensors", "to": "gamedev3d/kimodo/text-encoder/supervised/adapter_model.safetensors", "size": 167829552, "sha256": "53f8f94ebdf396667ba99dd96e78203edae27bbcdbd1cf5f12b611e1d916b225"}
+  ]},
+  {"repo": "microsoft/TRELLIS.2-4B", "revision": "af44b45f2e35a493886929c6d786e563ec68364d", "set": "shape", "files": [
+    {"path": "ckpts/shape_enc_next_dc_f16c32_fp16.json", "to": "gamedev3d/trellis2/ckpts/shape_enc_next_dc_f16c32_fp16.json", "size": 653},
+    {"path": "ckpts/shape_enc_next_dc_f16c32_fp16.safetensors", "to": "gamedev3d/trellis2/ckpts/shape_enc_next_dc_f16c32_fp16.safetensors", "size": 708797208, "sha256": "f37c5ff5b983b68e9946060000f09bc131f3e84318a2c8b7430a81e4b4636c41"}
+  ]},
+  {"repo": "Comfy-Org/Direct3D-v3", "revision": "87eb28efa85057d6b2b4843b2641b22df8ede363", "set": "shape", "files": [
+    {"path": "clip_vision/dino_v3_vit_h_bf16.safetensors", "to": "clip_vision/dino_v3_vit_h_bf16.safetensors", "size": 1681247696, "sha256": "a29ef35101a16966972a0d50732a6f3a608ff7cfffb2afa9bbe9007cb842cc53"},
+    {"path": "diffusion_models/direct3d_v3_1.1_1024_bf16.safetensors", "to": "diffusion_models/direct3d_v3_1.1_1024_bf16.safetensors", "size": 3041896250, "sha256": "be7c985be1f7634f482ed81cc832bc8cba8efd734e5c450b5804cbfe835c142f", "set": "shape:full"},
+    {"path": "diffusion_models/direct3d_v3_1.1_1536_bf16.safetensors", "to": "diffusion_models/direct3d_v3_1.1_1536_bf16.safetensors", "size": 3041896250, "sha256": "5219c9d9f03b9212246c7683da1ea77cb679d340fc9f152329c42b698baae094", "set": "shape:full"},
+    {"path": "diffusion_models/direct3d_v3_1.1_512_bf16.safetensors", "to": "diffusion_models/direct3d_v3_1.1_512_bf16.safetensors", "size": 3041896250, "sha256": "3a68b77e940f4a682e91f7ae588cfd82e51d9fcd9311c81bac0a5dffe4f185d4", "set": "shape:full"},
+    {"path": "diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors", "to": "diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors", "size": 1581910690, "sha256": "036d920e714c7c55ccaa5a7562db935e2c312ee7f48babaf8f9061a1834a8c67", "set": "shape:small"},
+    {"path": "diffusion_models/direct3d_v3_1.1_1536_int8_convrot.safetensors", "to": "diffusion_models/direct3d_v3_1.1_1536_int8_convrot.safetensors", "size": 1581910690, "sha256": "853a054c692a508abd464b697714b8611f87204da193999d52beedaf8654b9ab", "set": "shape:small"},
+    {"path": "diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors", "to": "diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors", "size": 1581910690, "sha256": "97cd9133a051fe0b0d1035afac370ffaf572f5ec421a7f4a25c1c2fa2fa86f1f", "set": "shape:small"}
+  ]},
+  {"repo": "Comfy-Org/mediapipe", "revision": "f787efc1ad99492ec7d5b6564c0dd6c48d84ee49", "set": "shape", "files": [
+    {"path": "detection/mediapipe_face_fp32.safetensors", "to": "detection/mediapipe_face_fp32.safetensors", "size": 5423900, "sha256": "a98c4806081d40eba35102a0f6dc0000c2e1388b72cf24e691703d0605bd888a"}
+  ]},
+  {"repo": "Comfy-Org/TRELLIS.2", "revision": "430a9d09b2416687018c8fe8edced2ad4858a439", "set": "trellis", "files": [
+    {"path": "diffusion_models/trellis_2_bf16.safetensors", "to": "diffusion_models/trellis_2_bf16.safetensors", "size": 10338297616, "sha256": "bf8ebe29f2d73722ca8a17b7aa65ef07650eb26d04799ae600482058f96921b5", "set": "trellis:full"},
+    {"path": "diffusion_models/trellis_2_int8_convrot.safetensors", "to": "diffusion_models/trellis_2_int8_convrot.safetensors", "size": 5253048192, "sha256": "d01952ad137213f6a868f86b6b877026276f84af5eec23069217475a0bad3a31", "set": "trellis:small"},
+    {"path": "vae/trellis_2_shape_vae_bf16.safetensors", "to": "vae/trellis_2_shape_vae_bf16.safetensors", "size": 1095844024, "sha256": "de0cb4949a76c59ee5c091a995a69bcc8c51d5aeda939f0c641a50d2a72341f4"},
+    {"path": "vae/trellis_2_texture_vae_bf16.safetensors", "to": "vae/trellis_2_texture_vae_bf16.safetensors", "size": 948461364, "sha256": "714e5ebf094a610e12a8e3b5175c18a62f37f6ea4218acb6073644456b73ab0e"}
+  ]},
+  {"repo": "Comfy-Org/Pixal3D", "revision": "18e1dedea2294d98e81a74897e6e760fb268ac07", "set": "trellis", "files": [
+    {"path": "clip_vision/dino_v3_L_naf_fp32.safetensors", "to": "clip_vision/dino_v3_L_naf_fp32.safetensors", "size": 1215214176, "sha256": "4ad2ec4e0879a5b5b04cd97325cc37da954a7b6edca5170b86510f17f2b2290f"}
+  ]},
+  {"repo": "Comfy-Org/BiRefNet", "revision": "884af709e9b795d89dafbf97f29c8d6a2386f5c6", "set": "trellis", "files": [
+    {"path": "background_removal/lucida.safetensors", "to": "background_removal/lucida.safetensors", "size": 884878856, "sha256": "a43e3dd84cbe84db76bd2015ef8f7034c9503c50d9b56fa2155803b69bd2f408"}
+  ]}
+]

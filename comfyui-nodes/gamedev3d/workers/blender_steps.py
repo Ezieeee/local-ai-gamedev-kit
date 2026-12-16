@@ -1,0 +1,241 @@
+"""Runs inside Blender:  blender -b --factory-startup -P blender_steps.py -- extract model.glb mesh.npz
+                         blender -b --factory-startup -P blender_steps.py -- build job.json"""
+import json
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+TO_YUP = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float)      # Blender (z up) -> glTF (y up)
+
+
+def load(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    kind = os.path.splitext(path)[1].lower()
+    if kind in (".glb", ".gltf"):
+        bpy.ops.import_scene.gltf(filepath=path)
+    elif kind == ".fbx":
+        bpy.ops.import_scene.fbx(filepath=path)
+    elif kind == ".obj":
+        bpy.ops.wm.obj_import(filepath=path)
+    elif kind in (".usd", ".usda", ".usdc", ".usdz"):
+        bpy.ops.wm.usd_import(filepath=path)
+    else:
+        raise SystemExit(f"unknown model format: {kind}")
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and len(o.data.polygons)]
+    if not meshes:
+        raise SystemExit("the file has no mesh")
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:                                                    # one mesh, no parents, no transforms
+        world = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = world
+        for m in list(o.modifiers):
+            o.modifiers.remove(m)
+        o.vertex_groups.clear()
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for x in list(bpy.context.scene.objects):
+        if x is not o:
+            bpy.data.objects.remove(x, do_unlink=True)
+    return o
+
+
+def points(me):
+    v = np.empty(len(me.vertices) * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", v)
+    return v.reshape(-1, 3).astype(float)
+
+
+def extract(path, out):
+    me = load(path).data
+    me.calc_loop_triangles()
+    f = np.empty(len(me.loop_triangles) * 3, dtype=np.int32)
+    me.loop_triangles.foreach_get("vertices", f)
+    n = np.empty(len(me.vertices) * 3, dtype=np.float32)
+    me.vertex_normals.foreach_get("vector", n)
+    np.savez(out, v=points(me) @ TO_YUP.T, f=f.reshape(-1, 3), n=n.reshape(-1, 3) @ TO_YUP.T)
+
+
+def image_of(socket, depth=0):
+    """The picture that feeds an input of a material, also through a normal map or a channel splitter."""
+    if not socket.is_linked or depth > 6:
+        return None
+    node = socket.links[0].from_node
+    if node.type == "TEX_IMAGE":
+        return node if node.image else None
+    return next((t for t in (image_of(i, depth + 1) for i in node.inputs) if t), None)
+
+
+def textures_for_unreal(o, folder, name):
+    """Color, normal (DirectX, as Unreal wants it) and ORM as PNG files. Color and normal also go into the FBX, which needs real file names."""
+    def save(image, pixels, kind, part):
+        new = bpy.data.images.new(f"T_{name}{part}_{kind}", *image.size, alpha=True)
+        new.colorspace_settings.name = image.colorspace_settings.name
+        new.pixels.foreach_set(pixels.ravel())
+        new.file_format = "PNG"
+        new.filepath_raw = os.path.join(folder, f"T_{name}{part}_{kind}.png")
+        new.save()
+        return new
+
+    def read(image):
+        a = np.empty(image.size[0] * image.size[1] * 4, dtype=np.float32)
+        image.pixels.foreach_get(a)
+        return a.reshape(-1, 4)
+
+    mats = [m for m in o.data.materials if m and m.node_tree]
+    for i, m in enumerate(mats):
+        part = f"_{i + 1}" if len(mats) > 1 else ""
+        shader = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if shader is None:
+            continue
+        color, normal, rough, metal = (image_of(shader.inputs[k]) for k in ("Base Color", "Normal", "Roughness", "Metallic"))
+        os.makedirs(folder, exist_ok=True)
+        if rough or metal:
+            source = (rough or metal).image
+            a = read(source)
+            orm = np.ones_like(a)
+            occlusion = next((image_of(n.inputs["Occlusion"]) for n in m.node_tree.nodes if n.type == "GROUP" and "Occlusion" in n.inputs), None)
+            if occlusion and tuple(occlusion.image.size) == tuple(source.size):
+                orm[:, 0] = read(occlusion.image)[:, 0]
+            orm[:, 1] = a[:, 1] if rough else shader.inputs["Roughness"].default_value
+            orm[:, 2] = a[:, 2] if metal else shader.inputs["Metallic"].default_value
+            save(source, orm, "ORM", part)
+        if normal:
+            a = read(normal.image)
+            a[:, 1] = 1 - a[:, 1]                                       # glTF has green upwards, Unreal downwards
+            normal.image = save(normal.image, a, "N", part)
+        if color:
+            color.image = save(color.image, read(color.image), "BC", part)
+
+
+def build(job):
+    for target in job["outputs"]:                                       # FBX in centimetres (Unreal), GLB in metres
+        unit = 100. if target.endswith(".fbx") else 1.
+        o = load(job["model"])
+        scene = bpy.context.scene
+        scene.unit_settings.system = "METRIC"
+        scene.unit_settings.scale_length = 1 / unit
+        rig = np.load(job["rig"])
+        names = [str(n) for n in rig["names"]]
+        prefix = job.get("prefix", "")
+        yup = Matrix(TO_YUP.tolist()).to_4x4()
+        put = Matrix.Diagonal((unit, unit, unit, 1)) @ yup.transposed() @ Matrix(rig["matrix"].tolist()) @ yup
+        o.data.transform(put)
+        o.data.update()
+        o.name = o.data.name = job["name"]
+        back = lambda p: np.asarray(p) @ TO_YUP * unit                  # to Blender's axes
+        heads, tails, parents = back(rig["heads"]), back(rig["tails"]), rig["parents"]
+
+        data = bpy.data.armatures.new("Armature")
+        arm = bpy.data.objects.new("Armature", data)                    # Unreal leaves an object with this name out of the skeleton
+        scene.collection.objects.link(arm)
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="EDIT")
+        root = data.edit_bones.new("root")
+        root.head, root.tail = (0, 0, 0), (0, -.15 * unit, 0)
+        root.use_deform = False
+        made = []
+        size = np.ptp(points(o.data), 0).max()
+        for i, n in enumerate(names):
+            b = data.edit_bones.new(prefix + n)
+            b.head = heads[i]
+            b.tail = tails[i] if np.linalg.norm(tails[i] - heads[i]) > .004 * size else heads[i] + [0, 0, .02 * size]
+            b.parent = made[parents[i]] if parents[i] >= 0 else root
+            b.align_roll(Vector((0, -1, 0)) if abs(b.vector.normalized().y) < .9 else Vector((0, 0, 1)))
+            made.append(b)
+        bones = [b.name for b in made]
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+        o.parent = arm
+        o.modifiers.new("Armature", "ARMATURE").object = arm
+        w = rig["weights"]
+        for i, n in enumerate(bones):
+            g = o.vertex_groups.new(name=n)
+            ids = np.nonzero(w[:, i])[0]
+            level = np.round(w[ids, i] * 1000).astype(int)              # points with equal weight go in together
+            for q in np.unique(level):
+                if q:
+                    g.add(ids[level == q].tolist(), q / 1000, "REPLACE")
+
+        fps = job.get("fps", 30)
+        scene.render.fps = fps
+        B = np.array([data.bones["root"].matrix_local, *(data.bones[n].matrix_local for n in bones)])
+        up = np.r_[-1, parents + 1]
+        longest = 1
+        fbx = unit != 1.
+        # Unreal takes the first frame of the first animation in an FBX as the pose the skin was made in, so that has to be the model's own pose.
+        for m in [{"name": "bind_pose"}] * (fbx and bool(job["motions"])) + job["motions"]:
+            d = np.load(m["file"]) if "file" in m else {"rotations": np.tile(np.eye(3), (2, len(bones), 1, 1)), "root": np.tile(rig["heads"][:1], (2, 1))}
+            R, hips = d["rotations"], d["root"]
+            T = len(R)
+            R = TO_YUP.T @ R @ TO_YUP
+            hips = back(hips)
+            M = np.tile(np.eye(4), (T, len(B), 1, 1))
+            if job.get("root_motion", True) and "file" in m:
+                M[:, 0, :2, 3] = hips[:, :2]                            # the root bone carries the steps, the hips only the body
+            at = np.zeros((T, len(bones), 3))
+            for i, p in enumerate(parents):
+                at[:, i] = hips if p < 0 else at[:, p] + np.einsum("tij,j->ti", R[:, p], heads[i] - heads[p])
+            M[:, 1:, :3, :3] = R
+            M[:, 1:, :3, 3] = at - np.einsum("tkij,kj->tki", R, heads)
+            M = M @ B
+            basis = np.empty_like(M)
+            for i, p in enumerate(up):
+                basis[:, i] = np.linalg.inv(B[i]) @ M[:, i] if p < 0 else np.linalg.inv(np.linalg.inv(B[p]) @ B[i]) @ np.linalg.inv(M[:, p]) @ M[:, i]
+            action = bpy.data.actions.new(m["name"])
+            action.use_fake_user = True
+            slot = action.slots.new(id_type="OBJECT", name="Armature")
+            bag = action.layers.new("motion").strips.new(type="KEYFRAME").channelbag(slot, ensure=True)
+            frames = np.arange(T, dtype=np.float32) + 1
+            longest = max(longest, T)
+
+            def keys(path, values):
+                for k in range(values.shape[1]):
+                    c = bag.fcurves.new(path, index=k)
+                    c.keyframe_points.add(T)
+                    c.keyframe_points.foreach_set("co", np.stack([frames, values[:, k].astype(np.float32)], 1).ravel())
+                    c.keyframe_points.foreach_set("interpolation", np.ones(T, dtype=np.int32))
+                    c.update()
+
+            for i, n in enumerate(["root", *bones]):
+                q = np.array([Matrix(x.tolist()).to_quaternion() for x in basis[:, i, :3, :3]])
+                for t in range(1, T):
+                    if np.dot(q[t], q[t - 1]) < 0:
+                        q[t] *= -1
+                keys(f'pose.bones["{n}"].rotation_quaternion', q)
+                if i < 2:
+                    keys(f'pose.bones["{n}"].location', basis[:, i, :3, 3])
+            arm.animation_data_create()
+            track = arm.animation_data.nla_tracks.new()
+            track.name = m["name"]
+            strip = track.strips.new(m["name"], 1, action)
+            strip.action_slot = slot
+            track.mute = not fbx and len(job["motions"]) > 1            # the FBX exporter leaves out muted tracks
+        if job["motions"]:
+            scene.frame_start, scene.frame_end = 1, longest
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if fbx:
+            textures_for_unreal(o, os.path.join(os.path.dirname(target), "textures"), job["name"])
+            bpy.ops.export_scene.fbx(filepath=target, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, mesh_smooth_type="FACE", use_tspace=True,
+                                     bake_anim=bool(job["motions"]), bake_anim_use_nla_strips=True, bake_anim_use_all_actions=False,
+                                     bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0., path_mode="COPY", embed_textures=True,
+                                     apply_scale_options="FBX_SCALE_NONE")
+        else:
+            bpy.ops.export_scene.gltf(filepath=target, export_format="GLB", export_animations=bool(job["motions"]), export_animation_mode="NLA_TRACKS",
+                                      export_skins=True, export_def_bones=False, export_tangents=False)
+        print("SAVED", target, flush=True)
+
+
+if __name__ == "__main__":
+    a = sys.argv[sys.argv.index("--") + 1:]
+    if a[0] == "extract":
+        extract(a[1], a[2])
+    else:
+        build(json.load(open(a[1], encoding="utf-8")))

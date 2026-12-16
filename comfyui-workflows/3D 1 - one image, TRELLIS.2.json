@@ -1,8 +1,8 @@
 {
  "id": "21e7030e-65d3-41d3-b527-344f6e921d64",
  "revision": 0,
- "last_node_id": 330,
- "last_link_id": 1329,
+ "last_node_id": 336,
+ "last_link_id": 1342,
  "nodes": [
   {
    "id": 91,
@@ -474,7 +474,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      1130
+      1340
      ]
     }
    ]
@@ -525,7 +525,7 @@
      "name": "reference_mesh",
      "shape": 7,
      "type": "MESH",
-     "link": 1167
+     "link": 1338
     }
    ],
    "outputs": [
@@ -640,7 +640,7 @@
      "localized_name": "mesh",
      "name": "mesh",
      "type": "MESH",
-     "link": 1060
+     "link": 1334
     },
     {
      "localized_name": "crease_angle",
@@ -2214,7 +2214,8 @@
      "links": [
       1071,
       1273,
-      1274
+      1274,
+      1336
      ]
     }
    ],
@@ -2294,7 +2295,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      1060
+      1330
      ]
     }
    ],
@@ -2309,22 +2310,20 @@
   },
   {
    "id": 196,
-   "type": "UnwrapMesh",
+   "type": "MeshCleanupUnwrap",
    "pos": [
     1890,
     660
    ],
    "size": [
     260,
-    210
+    240
    ],
    "flags": {},
    "order": 54,
    "mode": 0,
    "properties": {
-    "Node name for S&R": "UnwrapMesh",
-    "cnr_id": "comfy-core",
-    "ver": "0.33.0"
+    "Node name for S&R": "MeshCleanupUnwrap"
    },
    "inputs": [
     {
@@ -2368,6 +2367,15 @@
       "name": "weld_distance"
      },
      "link": null
+    },
+    {
+     "localized_name": "crease_angle",
+     "name": "crease_angle",
+     "type": "FLOAT",
+     "widget": {
+      "name": "crease_angle"
+     },
+     "link": 1339
     }
    ],
    "outputs": [
@@ -2389,13 +2397,15 @@
     "pec",
     2048,
     1,
-    0.0002
+    0.0002,
+    180
    ],
    "widgets_values_named": {
     "segmenter": "pec",
     "resolution": 2048,
     "padding": 1,
-    "weld_distance": 0.0002
+    "weld_distance": 0.0002,
+    "crease_angle": 180
    }
   },
   {
@@ -2911,7 +2921,7 @@
      "type": "MESH",
      "links": [
       906,
-      1167
+      1335
      ]
     },
     {
@@ -3057,59 +3067,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": 260,
-   "type": "MeshSmoothNormals",
-   "pos": [
-    3710,
-    660
-   ],
-   "size": [
-    270,
-    80
-   ],
-   "flags": {},
-   "order": 61,
-   "mode": 0,
-   "properties": {
-    "Node name for S&R": "MeshSmoothNormals",
-    "cnr_id": "comfy-core",
-    "ver": "0.33.0"
-   },
-   "inputs": [
-    {
-     "localized_name": "mesh",
-     "name": "mesh",
-     "type": "MESH",
-     "link": 1130
-    },
-    {
-     "localized_name": "crease_angle",
-     "name": "crease_angle",
-     "type": "FLOAT",
-     "widget": {
-      "name": "crease_angle"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "mesh",
-     "name": "mesh",
-     "type": "MESH",
-     "links": [
-      1299
-     ]
-    }
-   ],
-   "widgets_values": [
-    180
-   ],
-   "widgets_values_named": {
-    "crease_angle": 180
-   }
   },
   {
    "id": 285,
@@ -4114,7 +4071,7 @@
      "name": "on_true",
      "shape": 7,
      "type": "*",
-     "link": 1299
+     "link": 1340
     }
    ],
    "outputs": [
@@ -4123,7 +4080,8 @@
      "name": "output",
      "type": "*",
      "links": [
-      1300
+      1300,
+      1341
      ]
     }
    ],
@@ -4431,6 +4389,362 @@
    },
    "color": "#1f6b2e",
    "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 331,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    -3940,
+    -438
+   ],
+   "size": [
+    600,
+    70
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "BOOLEAN",
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      1331,
+      1337
+     ]
+    }
+   ],
+   "title": "8. FLAT SURFACES + SHARP EDGES?   true = furniture, crate, house,  false = off",
+   "widgets_values": [
+    false
+   ],
+   "widgets_values_named": {
+    "value": false
+   },
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 332,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    -3940,
+    -328
+   ],
+   "size": [
+    600,
+    70
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "BOOLEAN",
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      1332,
+      1342
+     ]
+    }
+   ],
+   "title": "9. QUADS?   true = QRemeshify (install it first),  false = triangles",
+   "widgets_values": [
+    false
+   ],
+   "widgets_values_named": {
+    "value": false
+   },
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 333,
+   "type": "PrimitiveInt",
+   "pos": [
+    -3940,
+    -218
+   ],
+   "size": [
+    600,
+    82
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "PrimitiveInt"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "INT",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "INT",
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      1333
+     ]
+    }
+   ],
+   "title": "10. QUAD COUNT (only with 9.):  3,000-30,000",
+   "widgets_values": [
+    10000,
+    "fixed"
+   ],
+   "widgets_values_named": {
+    "value": 10000,
+    "control_after_generate": "fixed"
+   },
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 334,
+   "type": "MeshCleanup",
+   "pos": [
+    2330,
+    110
+   ],
+   "size": [
+    390,
+    190
+   ],
+   "inputs": [
+    {
+     "localized_name": "mesh",
+     "name": "mesh",
+     "type": "MESH",
+     "link": 1330
+    },
+    {
+     "localized_name": "flat_surfaces",
+     "name": "flat_surfaces",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "flat_surfaces"
+     },
+     "link": 1331
+    },
+    {
+     "localized_name": "quads",
+     "name": "quads",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "quads"
+     },
+     "link": 1332
+    },
+    {
+     "localized_name": "quad_count",
+     "name": "quad_count",
+     "type": "INT",
+     "widget": {
+      "name": "quad_count"
+     },
+     "link": 1333
+    },
+    {
+     "localized_name": "flat_tolerance",
+     "name": "flat_tolerance",
+     "type": "FLOAT",
+     "widget": {
+      "name": "flat_tolerance"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "mesh",
+     "name": "mesh",
+     "type": "MESH",
+     "links": [
+      1334
+     ]
+    },
+    {
+     "localized_name": "crease_angle",
+     "name": "crease_angle",
+     "type": "FLOAT",
+     "links": [
+      1339
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MeshCleanup"
+   },
+   "widgets_values": [
+    false,
+    false,
+    10000,
+    0.004
+   ],
+   "widgets_values_named": {
+    "flat_surfaces": false,
+    "quads": false,
+    "quad_count": 10000,
+    "flat_tolerance": 0.004
+   },
+   "flags": {},
+   "mode": 0,
+   "order": 68
+  },
+  {
+   "id": 335,
+   "type": "ComfySwitchNode",
+   "title": "Colours from the outer shell (only with 8.)",
+   "pos": [
+    2210,
+    620
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "inputs": [
+    {
+     "localized_name": "switch",
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 1337
+    },
+    {
+     "localized_name": "on_false",
+     "name": "on_false",
+     "shape": 7,
+     "type": "*",
+     "link": 1335
+    },
+    {
+     "localized_name": "on_true",
+     "name": "on_true",
+     "shape": 7,
+     "type": "*",
+     "link": 1336
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "output",
+     "name": "output",
+     "type": "*",
+     "links": [
+      1338
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core",
+    "ver": "0.33.0"
+   },
+   "widgets_values": [
+    false
+   ],
+   "widgets_values_named": {
+    "switch": false
+   },
+   "flags": {},
+   "mode": 0,
+   "order": 69
+  },
+  {
+   "id": 336,
+   "type": "MeshCleanupSaveQuads",
+   "title": "Save Quads (USD for Blender, OBJ)",
+   "pos": [
+    3710,
+    470
+   ],
+   "size": [
+    280,
+    110
+   ],
+   "inputs": [
+    {
+     "localized_name": "mesh",
+     "name": "mesh",
+     "type": "MESH",
+     "link": 1341
+    },
+    {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": 1342
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "MeshCleanupSaveQuads"
+   },
+   "widgets_values": [
+    false,
+    "3d/quads"
+   ],
+   "widgets_values_named": {
+    "enabled": false,
+    "filename_prefix": "3d/quads"
+   },
+   "flags": {},
+   "mode": 0,
+   "order": 69
   }
  ],
  "links": [
@@ -4707,14 +5021,6 @@
    "MODEL"
   ],
   [
-   1060,
-   186,
-   0,
-   238,
-   0,
-   "MESH"
-  ],
-  [
    1061,
    238,
    0,
@@ -4787,28 +5093,12 @@
    "MODEL"
   ],
   [
-   1130,
-   210,
-   0,
-   260,
-   0,
-   "MESH"
-  ],
-  [
    1164,
    279,
    0,
    126,
    0,
    "MODEL"
-  ],
-  [
-   1167,
-   92,
-   0,
-   147,
-   3,
-   "MESH"
   ],
   [
    1185,
@@ -5099,14 +5389,6 @@
    "MESH"
   ],
   [
-   1299,
-   260,
-   0,
-   326,
-   2,
-   "MESH"
-  ],
-  [
    1300,
    326,
    0,
@@ -5281,6 +5563,110 @@
    12,
    1,
    "INT"
+  ],
+  [
+   1330,
+   186,
+   0,
+   334,
+   0,
+   "MESH"
+  ],
+  [
+   1331,
+   331,
+   0,
+   334,
+   1,
+   "BOOLEAN"
+  ],
+  [
+   1332,
+   332,
+   0,
+   334,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   1333,
+   333,
+   0,
+   334,
+   3,
+   "INT"
+  ],
+  [
+   1334,
+   334,
+   0,
+   238,
+   0,
+   "MESH"
+  ],
+  [
+   1335,
+   92,
+   0,
+   335,
+   1,
+   "MESH"
+  ],
+  [
+   1336,
+   241,
+   0,
+   335,
+   2,
+   "MESH"
+  ],
+  [
+   1337,
+   331,
+   0,
+   335,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   1338,
+   335,
+   0,
+   147,
+   3,
+   "MESH"
+  ],
+  [
+   1339,
+   334,
+   1,
+   196,
+   5,
+   "FLOAT"
+  ],
+  [
+   1340,
+   210,
+   0,
+   326,
+   2,
+   "MESH"
+  ],
+  [
+   1341,
+   326,
+   0,
+   336,
+   0,
+   "MESH"
+  ],
+  [
+   1342,
+   332,
+   0,
+   336,
+   1,
+   "BOOLEAN"
   ]
  ],
  "groups": [
@@ -5420,7 +5806,7 @@
    "bounding": [
     -4600,
     -498,
-    640,
+    1290,
     908
    ],
    "color": "#2c8a3e",

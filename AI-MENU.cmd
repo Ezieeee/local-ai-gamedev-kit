@@ -18,8 +18,9 @@ echo.
 echo   1  Qwen4-35B       USE THIS: Unreal/Kismet, Blender, VS Code agent, Unity, reads images too
 echo   2  Qwen3-Coder     simple code chat only (not for Kismet, Blender or agent mode)
 echo   3  Qwen-Image      image generation (textures, icons, concept art)
-echo   4  Image to 3D     TRELLIS.2 / Pixal3D in ComfyUI: 3D model from an image, textured or not
+echo   4  Image to 3D     ComfyUI: picture -^> 3D model -^> texture -^> skeleton -^> animation, for Unreal and Blender
 echo   T  Texture set     seamless textures as PNG: color, normal, roughness, height, alpha... for Unreal, Blender
+echo   D  3D models       download the models for 4: shape, texture, skeleton, motion (choose which ones)
 echo.
 echo   5  Stop            stop everything (frees the VRAM)
 echo   6  Status          what is running now
@@ -29,7 +30,7 @@ echo.
 echo   Only one fits on the graphics card at a time: switching stops the other.
 echo.
 set "CH="
-set /p "CH=Choose (1-8, T): "
+set /p "CH=Choose (1-8, T, D): "
 if "%CH%"=="1" (set "MODEL=qwen4-35b-iq3" & goto start)
 if "%CH%"=="2" (set "MODEL=qwen3-coder" & goto start)
 if "%CH%"=="3" (set "MODEL=qwen-image-2.1-turbo" & goto start)
@@ -39,6 +40,7 @@ if "%CH%"=="6" goto status
 if "%CH%"=="7" (start "" http://127.0.0.1:8790/ & goto menu)
 if "%CH%"=="8" exit /b 0
 if /i "%CH%"=="T" goto textures
+if /i "%CH%"=="D" (call "%~dp0download-3d-models.cmd" & goto menu)
 goto menu
 
 :start
@@ -66,8 +68,8 @@ echo Stopping colibri (3D needs the whole graphics card)...
 py -3 "%COLI%" stop >nul 2>&1
 %COMFY% start
 echo.
-echo In the browser: Workflows on the left, then "3D 1" (one image) or "3D 2" (several views).
-echo Every setting is on the green SETTINGS panel.
+echo In the browser: Workflows on the left, then "3D 0 - ALL IN ONE". Four green boxes: shape, mesh, texture, motion.
+echo "3D 2": several views of the same object. "3D 4": skeleton and motion for a model you already have.
 echo Finished models:   %~dp0ComfyUI\ComfyUI\output\3d
 echo.
 pause
