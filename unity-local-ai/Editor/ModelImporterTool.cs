@@ -14,7 +14,8 @@ namespace LocalAI.Editor
     public static class ModelImport
     {
 #pragma warning disable 0649
-        [Serializable] class Info { public string name; public bool person, skeleton, root_motion, loop; public string[] motions; }
+        [Serializable] class Info { public string name; public bool person, skeleton, root_motion, loop; public string[] motions, materials; }
+        [Serializable] class SurfaceInfo { public string name, kind; public float metres; }
 #pragma warning restore 0649
 
         // Mixamo name of the skeleton -> bone of Unity's Humanoid
@@ -31,7 +32,13 @@ namespace LocalAI.Editor
         {
             var info = JsonUtility.FromJson<Info>(File.ReadAllText(Path.Combine(folder, "model.json")));
             string target = Files.Folder($"Assets/LocalAI/Models/{info.name}"), pictures = Files.Folder(target + "/Textures");
-            var material = Surface(Path.Combine(folder, "textures"), pictures, $"{target}/M_{info.name}.mat", info.name);
+            string source = Path.Combine(folder, "textures");
+            bool wall = info.materials != null && info.materials.Length > 0;                 // a wall has a material for every part, a model only one
+            var made_of = new Dictionary<string, Material>();
+            foreach (var m in wall ? info.materials : new string[0])
+                made_of[$"M_{info.name}_{m}"] = m == "Glass" ? Glass($"{target}/M_{info.name}_{m}.mat") : Surface(source, pictures, $"{target}/M_{info.name}_{m}.mat", $"{info.name}_{m}");
+            var material = wall ? null : Surface(source, pictures, $"{target}/M_{info.name}.mat", info.name);
+            Material For(string n) => n != null && made_of.TryGetValue(n, out var own) ? own : material ?? made_of.Values.First();
 
             string path = $"{target}/{info.name}.fbx";
             File.Copy(Path.Combine(folder, info.name + ".fbx"), path, true);
@@ -61,13 +68,21 @@ namespace LocalAI.Editor
             }
             foreach (var id in fbx.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).ToArray()) fbx.RemoveRemap(id);
             foreach (var m in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().ToArray())
-                fbx.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), material);
+                fbx.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), For(m.name));
             fbx.SaveAndReimport();
 
             var made = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             try
             {
-                foreach (var r in made.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(_ => material).ToArray();
+                foreach (var r in made.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => For(m == null ? null : m.name)).ToArray();
+                if (wall)                                               // one can stand in the doorway: the collider is the mesh itself
+                    foreach (var f in made.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;
+                if (made.TryGetComponent<LODGroup>(out var group))      // the lighter versions (NAME_LOD1 and so on) come in when it gets small on the screen
+                {
+                    var levels = group.GetLODs();
+                    for (int i = 0; i < levels.Length; i++) levels[i].screenRelativeTransitionHeight = i == levels.Length - 1 ? .005f : new[] { .4f, .15f, .05f }[i];
+                    group.SetLODs(levels);
+                }
                 if (info.skeleton)
                 {
                     var animator = made.GetComponent<Animator>() ?? made.AddComponent<Animator>();
@@ -95,13 +110,7 @@ namespace LocalAI.Editor
             var metal = Get("MS", t => { t.sRGBTexture = false; t.alphaIsTransparency = false; });
             var shade = Get("AO", t => t.sRGBTexture = false);
 
-            string shader = "Standard";
-            if (GraphicsSettings.currentRenderPipeline != null)
-                shader = GraphicsSettings.currentRenderPipeline.GetType().Name.Contains("HD") ? "HDRP/Lit" : "Universal Render Pipeline/Lit";
-            var found = Shader.Find(shader);
-            if (found == null) throw new Exception($"The shader \"{shader}\" was not found.");
-            var m = Files.Asset(path, () => new Material(found));
-            m.shader = found;
+            var m = Lit(path);
             foreach (var slot in new[] { "_BaseMap", "_MainTex", "_BaseColorMap" }) if (m.HasProperty(slot)) m.SetTexture(slot, colour);
             foreach (var slot in new[] { "_BumpMap", "_NormalMap" }) if (m.HasProperty(slot)) m.SetTexture(slot, normal);
             if (m.HasProperty("_MetallicGlossMap")) m.SetTexture("_MetallicGlossMap", metal);
@@ -113,6 +122,73 @@ namespace LocalAI.Editor
             if (shade != null) m.EnableKeyword("_OCCLUSIONMAP");
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        static Material Lit(string path)
+        {
+            string shader = "Standard";
+            if (GraphicsSettings.currentRenderPipeline != null)
+                shader = GraphicsSettings.currentRenderPipeline.GetType().Name.Contains("HD") ? "HDRP/Lit" : "Universal Render Pipeline/Lit";
+            var found = Shader.Find(shader);
+            if (found == null) throw new Exception($"The shader \"{shader}\" was not found.");
+            var m = Files.Asset(path, () => new Material(found));
+            m.shader = found;
+            return m;
+        }
+
+        /// <summary>Standard, URP and HDRP each have their own names for "one can see through it".</summary>
+        static void SeeThrough(Material m)
+        {
+            void Set(string slot, float value) { if (m.HasProperty(slot)) m.SetFloat(slot, value); }
+            Set("_Surface", 1); Set("_SurfaceType", 1); Set("_Blend", 0); Set("_BlendMode", 0); Set("_Mode", 2);
+            Set("_SrcBlend", (float)BlendMode.SrcAlpha); Set("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); Set("_SrcBlendAlpha", 1); Set("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            Set("_AlphaCutoffEnable", 0); Set("_ZWrite", 0);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.EnableKeyword("_ALPHABLEND_ON");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+        }
+
+        static Material Glass(string path)
+        {
+            var m = Lit(path);
+            foreach (var slot in new[] { "_BaseColor", "_Color" }) if (m.HasProperty(slot)) m.SetColor(slot, new Color(.78f, .86f, .86f, .22f));
+            foreach (var slot in new[] { "_Smoothness", "_Glossiness" }) if (m.HasProperty(slot)) m.SetFloat(slot, .94f);
+            SeeThrough(m);
+            return m;
+        }
+
+        /// <summary>output/textures/NAME/Unity (PNGs, surface.json) -> Assets/LocalAI/Textures/NAME: the material, and a plate of the real size with it. A sticker lies a hair in front of the wall.</summary>
+        public static GameObject ImportTextures(string folder)
+        {
+            var info = JsonUtility.FromJson<SurfaceInfo>(File.ReadAllText(Path.Combine(folder, "surface.json")));
+            string target = Files.Folder($"Assets/LocalAI/Textures/{info.name}");
+            var material = Surface(folder, target, $"{target}/M_{info.name}.mat", info.name);
+            bool sticker = info.kind == "decal";
+            if (sticker) SeeThrough(material);
+
+            var plate = new GameObject(info.name);
+            try
+            {
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quad.name = "Plate";
+                quad.transform.SetParent(plate.transform, false);
+                quad.transform.localScale = new Vector3(info.metres, info.metres, 1);
+                quad.transform.localPosition = new Vector3(0, 0, sticker ? -.003f : 0);
+                var r = quad.GetComponent<MeshRenderer>();
+                r.sharedMaterial = material;
+                if (sticker)
+                {
+                    UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                }
+                var prefab = PrefabUtility.SaveAsPrefabAsset(plate, $"{target}/{info.name}.prefab");
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[Local AI] {(sticker ? "sticker" : "material")} ready: {target}/M_{info.name}.mat ({info.metres:0.##} m)", prefab);
+                return prefab;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(plate); }
         }
 
         static ModelImporterClipAnimation[] Clips(UnityEditor.ModelImporter fbx, Info info)

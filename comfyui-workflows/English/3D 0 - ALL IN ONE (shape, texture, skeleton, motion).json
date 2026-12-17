@@ -1,8 +1,8 @@
 {
  "id": "03025eb5-07e8-5d39-bcba-564c49e509f6",
  "revision": 0,
- "last_node_id": 10,
- "last_link_id": 9,
+ "last_node_id": 11,
+ "last_link_id": 10,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     560,
-    760
+    930
    ],
    "flags": {},
    "order": 0,
@@ -24,7 +24,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "## Picture -> game character\n1. **Picture**: one character or object, whole, sharp, on a plain background. People: arms away from the body (T or A pose). 2K or 4K is best: the face is only a small part of it.\n2. Set the four green boxes (or leave them) and press **Run**.\n3. Results are in `ComfyUI\\output\\3d`: `model_...glb`, and with motion the folder `animated_...`. Drag its **GLB into Unreal**; an FBX is there too.\n\n**1. Shape** - *TripoSG + Direct3D-V3* for characters, *TRELLIS.2* for objects and odd shapes.\n**2. Mesh** - triangles or quads, and how many. The number of vertices appears on the box.\n**3. Texture** - 1024 to 8192, or off.\n**4. Skeleton and motion** - *off*, *person* or *creature*. One line = one animation, in English: `name: what happens`. `walks > sits down` = one after the other. `(3s)` at the end = its length. Creatures get idle, walk, trot and run.\n\nFirst run: about 5 minutes for the model, 2-3 more for skeleton and motion. Change only box 4 and the rest is not made again."
+    "## Picture -> game character\n1. **Picture**: one character or object, whole, sharp, on a plain background. People: arms away from the body (T or A pose). 2K or 4K is best: the face is only a small part of it.\n2. Set the four green boxes (or leave them) and press **Run**.\n3. Results are in `ComfyUI\\output\\3d`: `model_...glb`, and with motion the folder `animated_...`. Drag its **GLB into Unreal**; an FBX is there too.\n\n**1. Shape** - *TripoSG + Direct3D-V3* for characters, *TRELLIS.2* for objects and odd shapes.\n**2. Mesh** - triangles or quads, and how many. The number of vertices appears on the box.\n**3. Texture** - 1024 to 8192, or off.\n**4. Skeleton and motion** - *off*, *person* or *creature*. One line = one animation, in English: `name: what happens`. `walks > sits down` = one after the other. `(3s)` at the end = its length. Creatures get idle, walk, trot and run.\n\nFirst run: about 5 minutes for the model, 2-3 more for skeleton and motion. Change only box 4 and the rest is not made again.\n\n**How tall?** Box *3b*, in metres: man 1.80, woman 1.65, television 0.75. Changing it takes no time, the model is not made again.\n\n**LOD**: for Unity, and for models with a skeleton, lighter versions for far away are made too (*lods* in the last box)."
    ],
    "widgets_values_named": {
     "text": "## Picture -> game character\n1. **Picture**: one character or object, whole, sharp, on a plain background. People: arms away from the body (T or A pose). 2K or 4K is best: the face is only a small part of it.\n2. Set the four green boxes (or leave them) and press **Run**.\n3. Results are in `ComfyUI\\output\\3d`: `model_...glb`, and with motion the folder `animated_...`. Drag its **GLB into Unreal**; an FBX is there too.\n\n**1. Shape** - *TripoSG + Direct3D-V3* for characters, *TRELLIS.2* for objects and odd shapes.\n**2. Mesh** - triangles or quads, and how many. The number of vertices appears on the box.\n**3. Texture** - 1024 to 8192, or off.\n**4. Skeleton and motion** - *off*, *person* or *creature*. One line = one animation, in English: `name: what happens`. `walks > sits down` = one after the other. `(3s)` at the end = its length. Creatures get idle, walk, trot and run.\n\nFirst run: about 5 minutes for the model, 2-3 more for skeleton and motion. Change only box 4 and the rest is not made again."
@@ -472,8 +472,7 @@
      "name": "model_3d",
      "type": "FILE_3D_GLB",
      "links": [
-      7,
-      8
+      10
      ]
     },
     {
@@ -513,7 +512,7 @@
    ],
    "size": [
     520,
-    590
+    620
    ],
    "flags": {},
    "order": 7,
@@ -605,6 +604,14 @@
      "widget": {
       "name": "engine"
      }
+    },
+    {
+     "name": "lods",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "lods"
+     }
     }
    ],
    "outputs": [
@@ -626,11 +633,12 @@
     5.0,
     1,
     "fixed",
-    1.8,
+    0.0,
     false,
     false,
     "3d/animated",
-    "Unreal"
+    "Unreal",
+    3
    ],
    "title": "4. SKELETON AND MOTION",
    "color": "#1f6b2e",
@@ -776,6 +784,69 @@
     "height": 1024
    },
    "title": "With skeleton and motion (output\\3d\\animated_...)"
+  },
+  {
+   "id": 11,
+   "type": "GameDev3DSize",
+   "pos": [
+    940,
+    350
+   ],
+   "size": [
+    430,
+    170
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D_GLB,FILE_3D",
+     "link": 10
+    },
+    {
+     "name": "height_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "height_m"
+     }
+    },
+    {
+     "name": "what",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "what"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D_GLB",
+     "links": [
+      7,
+      8
+     ]
+    },
+    {
+     "name": "height_m",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "title": "3b. REAL HEIGHT in metres",
+   "properties": {
+    "Node name for S&R": "GameDev3DSize"
+   },
+   "widgets_values": [
+    1.8,
+    ""
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
   }
  ],
  "links": [
@@ -829,7 +900,7 @@
   ],
   [
    7,
-   7,
+   11,
    0,
    8,
    0,
@@ -837,7 +908,7 @@
   ],
   [
    8,
-   7,
+   11,
    0,
    9,
    0,
@@ -850,6 +921,14 @@
    10,
    0,
    "FILE_3D"
+  ],
+  [
+   10,
+   7,
+   0,
+   11,
+   0,
+   "FILE_3D_GLB"
   ]
  ],
  "groups": [

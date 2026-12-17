@@ -4,6 +4,13 @@
 
 Made by **Arnold Berki**. Questions, ideas, or something you built with it? Write to me on [LinkedIn](https://www.linkedin.com/in/arnold-berki-b949b7222).
 
+<!-- cover -->
+![An abandoned hospital corridor in the dark: a nurse as a silhouette in front of the only lamp, a rusty wheelchair, GET OUT on an open door, red light behind a door that is open a crack](docs/images/horror/corridor.png)
+
+<p align="center"><b>Everything you see here was made with this game kit: the walls, the doors, the character, the models, the textures and the writing in blood.</b><br>From sentences, on one PC. Lit and rendered in Unreal Engine 5.8 (Lumen, Nanite, LODs), 4K. <a href="docs/HORROR-CORRIDOR.md">Every text and setting that made it</a>.</p>
+
+<!-- /cover -->
+
 **From one sentence to a 3D model, a moving character or a visual effect in Unreal Engine or Unity, on your own PC.** No
 subscription, no API key, no cloud.
 
@@ -38,6 +45,7 @@ Unreal or Unity. The motions below were only *written down* (people) or made by 
 | A coding assistant in VS Code | Continue + Qwen4-35B | `1` |
 | Pictures from text, up to 4K | Qwen-Image | `3` |
 | **A 3D model from a text**: "a half-open cardboard box" | Z-Image-Turbo + the 3D workflow in ComfyUI | `4` |
+| **A wall from a text**, with fitting doors and windows, in real sizes; floors, tiles and stickers | Z-Image-Turbo + the wall workflows in ComfyUI | `4` |
 | **A visual effect from a text**: "big campfire", "purple portal" | Z-Image-Turbo + Wan 2.2 in ComfyUI, for Niagara and Unity | `4` |
 | A 3D model from a picture | TripoSG + Direct3D-V3, TRELLIS.2 or Pixal3D in ComfyUI | `4` |
 | **A character that moves**: skeleton, skin weights and animations from a text | the all-in-one workflow in ComfyUI | `4` |
@@ -110,12 +118,13 @@ Only the glue: scripts, settings and workflows. The programs and the models are 
 | `unity-local-ai/` | Unity package: imports effects and models, finished; connects the AI agent with one click |
 | `unity-mcp/` | Lets the local AI work inside Unity, with "eyes" and only the useful tools |
 | `unreal-import.py` | Run inside Unreal: imports the texture sets with the right settings and builds the materials |
+| `unreal-models.py` | Run inside Unreal: imports models, characters and walls, with materials, collision, Nanite and LODs |
 | `image-sizes.py` | Adds the size and quality picker to colibri's chat page |
 | `comfy.ps1`, `wait-ready.py` | Start and stop ComfyUI; wait until a model has loaded (the menu uses them) |
 | `blender-mcp/vision_proxy.py` | Gives the Blender agent "eyes" (see below) |
 | `blender-mcp/setup-blender-addon.py`, `requirements.txt` | Install the Blender connection |
 | `download-3d-models.cmd` | **Downloads the 3D, skeleton and motion models you choose**, and puts the nodes into ComfyUI |
-| `comfyui-workflows/English`, `Magyar` | Seven workflows, in English and in Hungarian: text to 3D, text to effect, the all-in-one, three image-to-3D ones, and one that animates a model you already have |
+| `comfyui-workflows/English`, `Magyar` | Nine workflows, in English and in Hungarian: text to 3D, text to effect, walls with doors and windows, floors and stickers, the all-in-one, three image-to-3D ones, and one that animates a model you already have |
 | `comfyui-workflows/download-models.ps1` | Downloads TRELLIS.2 and Pixal3D for the workflows *3D 1* to *3D 3* |
 | `comfyui-nodes/gamedev3d/` | The boxes of the text, all-in-one and effect workflows |
 | `comfyui-nodes/mesh_cleanup.py` | The *flat surfaces* and *quads* switches of the 3D workflows |
@@ -133,8 +142,10 @@ Installing the tools gives you separate programs. These parts were made for this
 - **One menu** that starts, stops and swaps everything, so two models never fight for the graphics card.
 - **A texture maker.** Type "old mossy cobblestone" and get a *seamless* set: base color, normal, ambient occlusion,
   roughness, metallic, 16-bit height, and opacity or emissive when needed.
-  - Four sizes: **512, 1K, 2K, 4K**.
-  - Types: surface, bare metal, worn (rusty or painted) metal, cut-out (leaf, decal, fence).
+  - Five sizes: **512, 1K, 2K, 4K, 8K**.
+  - Types: surface, bare metal, worn (rusty or painted) metal, cut-out (leaf, fence), decal (a sticker for a wall or floor).
+  - **Large surfaces:** 4 or 16 times the area without repetition, sewn together from several drawings, so that a long wall does not look monotonous from far away.
+  - A second material can show through where the first one has crumbled away.
   - A preview on a lit ball and wall, with no 3D program open. Then make the relief stronger or weaker, swap bumps
     and dents, or draw another one.
   - Separate folders for Unreal (DirectX normal, packed ORM) and Blender (OpenGL normal, separate files).
@@ -149,6 +160,8 @@ Installing the tools gives you separate programs. These parts were made for this
   whole, plain background, characters in a T pose), and the rest of the workflow builds it.
 - **Effects from words.** The way game studios do it: a flipbook for the main part, layers of engine particles (sparks, smoke, shockwave) and a
   light. A language model plans it, an image model and a video model draw it. Loops are seamless; explosions grow and burn out.
+- **A wall maker.** Plaster, tiles and the bricks under them, doors and windows described in your own words and built to fit, in the usual real sizes. Parts with collision, doors that turn at their hinges.
+- **Real sizes.** A television is 0.7 m high and a door 2.1 m: models are scaled to the height you give, or to a rough guess from what you wrote.
 - **An engine switch.** *Unreal*, *Unity* or both, in the last box: units, normal maps, texture packing and files are then right for it.
 - **Finished in the engine.** One script builds real Niagara systems in Unreal, one menu item builds prefabs in Unity: materials, textures,
   humanoid avatar, Animator and looping clips included.
@@ -635,6 +648,10 @@ parts, as most single-picture tools do. That works very well for stone, wood, so
 mean deep (painted patterns, tread plates), use **i**, **-**, or a different description. For a hero surface seen from very close,
 scanned textures are still better.
 
+**A wall looks the same every few metres?** When it asks how large the place is, choose *large* or *very large*: 4 or 16 times the area is drawn in several pictures and sewn together.
+**Crumbling plaster:** answer the next question with what is under it, for example *red bricks*; **b** and **v** then make more or less of it fall off.
+**Stickers:** type 5 (*decal*) makes a crack, a stain or graffiti with a transparent background.
+
 A 4K set is enlarged from at most 1536 pixels. For a sharper floor, use a 2K set with a higher *Tiling* value.
 
 **From the command line:**
@@ -662,6 +679,40 @@ py -3 C:\AI\texture-maker.py --describe "red clay roof tiles" --kind surface --s
   *steps* 30 in boxes 1 and 3, more *polygons*.
 
 The other boxes are the same as in the next chapter. Unlike pictures from Qwen-Image (menu 3), **these may go into a commercial game**.
+
+### Walls, floors, doors and stickers (4)
+
+**Workflows → English → WALL 1 - WALL WITH DOORS AND WINDOWS.** Say what the wall is made of, how large it is, and what is in it. You get a finished wall with its doors and windows.
+
+1. **Materials:** one for the upper half, one for the lower half (tiles, oil paint…), one for *under it*, which shows where plaster has crumbled or tiles have fallen off.
+2. **Door and window, in your own words:** *"old oak double door with a round arch and iron straps"*, *"hospital door, scratched white steel, 110x215"*. It understands round, flat and pointed
+   arches, one or two leaves, planks, panels, flat, glass and hospital doors, and a size in cm. They are built to fit the hole exactly, with a frame that follows the arch.
+3. **Sizes:** the drawing shows the wall with a person beside it. It takes no time, so select the last green box (*FINISH*), press **Ctrl+M**, and try things here first.
+   For exact places choose *as written below* and write one opening per line: `door 90x210 at 0.5`, `window 120x150 at 2.2 sill 90 round arch`.
+4. **Finish:** how much has fallen off above and below, dirt, stickers, a painted line, skirting, a hospital rail. **Run**.
+
+| Usual real sizes | |
+|---|---|
+| Room door, entrance, hospital bed door, double door | 90, 100, 130, 160–180 × 210 cm |
+| Window | 120 × 150 cm, sill at 90 cm (bathroom 150) |
+| Room height | 2.60–2.75 m, old houses, schools and hospitals 3.00–3.50 m |
+| People | man 1.75–1.85 m, woman 1.60–1.70 m, a child of ten 1.40 m |
+
+**The files** are in `output\3d\<name>_00001`: a GLB, and each part as its own FBX with collision. Every door leaf has its origin at the hinge, so a game only has to turn it.
+*baked* makes every stain on the wall unique; *separate* gives small repeating materials for many walls, and you put cracks on with stickers in the engine. *style: stylized* makes it less realistic.
+
+**WALL 2 - FLOOR, TILES, STICKERS:** lays a chessboard floor, tiles, bricks or boards from one or two plain materials, piece by piece and in real sizes, with cracked and missing pieces, dirt and puddles.
+Stickers (decals) are written one per line, with their real size: `long jagged crack with small branches (170cm)`.
+
+**How tall is it?** The box **REAL HEIGHT** in *3D 0* and *3D 5* makes a model as high as you say, in metres. In *3D 5*, 0 means it guesses the usual height from your text. The guess is rough and sometimes wrong (a telephone came out 1.5 m high), so look at the number in the box and type the right one if needed.
+Changing it does not make the model again.
+
+**LOD:** models for Unity, and models with a skeleton, also get three lighter versions (50, 20 and 8 % of the triangles). In Unreal a model without a skeleton gets Nanite and LODs when it is imported.
+
+**Into Unreal:** **Tools → Execute Python Script…** → `C:\AI\unreal-models.py` brings in the newest model, character or wall; with `all` everything that is not there yet. It goes to `/Game/Models/<Name>`; `BP_<Name>` is the
+whole wall. Materials and stickers: `C:\AI\unreal-import.py`. A sticker becomes a decal material: drag it onto a wall.
+
+**Into Unity:** **Tools → Local AI → Import everything new.** This part of the Unity package (walls, LOD, texture sets) compiles, but has not been tried in a running project yet.
 
 ### Effects from text (4)
 
@@ -937,7 +988,7 @@ Running on your own PC is free. **What you may do with the results depends on th
 | Part | Licence | Results in a commercial game? |
 |---|---|---|
 | **Qwen-Image-2.1-Turbo** (menu 3, and **T** from a description) | Qwen Research Licence | **No.** It allows research and evaluation only. This includes textures, and 3D models made from its pictures |
-| Z-Image-Turbo, Qwen3 4B, Wan 2.2 (3D 5 and VFX 1) | Apache-2.0 | Yes |
+| Z-Image-Turbo, Qwen3 4B, Wan 2.2 (3D 5, WALL 1, WALL 2 and VFX 1) | Apache-2.0 | Yes |
 | TRELLIS.2 (3D 1) | MIT, with Meta's DINOv3 licence | Yes |
 | TripoSG, Direct3D-V3, StableNormal (3D 0) | MIT, MIT with Meta's DINOv3 licence, Apache-2.0 | Yes |
 | Make-It-Animatable, UniRig (skeletons) | Apache-2.0, MIT | Yes |
@@ -946,7 +997,7 @@ Running on your own PC is free. **What you may do with the results depends on th
 | Pixal3D + MoGe-2 (3D 3) | MoGe-2: CC BY-NC-SA 4.0 | **No** |
 | Qwen4-35B, Qwen3-Coder | Apache-2.0 | Yes |
 
-**For a commercial game, start from a text** (*3D 5*, *VFX 1*) **or from a picture you may use:** your own photo or drawing, or a CC0 picture (for example from
+**For a commercial game, start from a text** (*3D 5*, *WALL 1*, *WALL 2*, *VFX 1*) **or from a picture you may use:** your own photo or drawing, or a CC0 picture (for example from
 [Poly Haven](https://polyhaven.com) or [ambientCG](https://ambientcg.com)). The texture maker and TRELLIS.2 then work without
 Qwen-Image.
 

@@ -24,9 +24,9 @@ namespace LocalAI.Editor
         struct Item
         {
             public string name, folder;
-            public bool effect;
+            public string kind;                                         // the folder in ComfyUI's output: vfx, 3d, textures
             public DateTime time;
-            public string Asset() => $"Assets/LocalAI/{(effect ? "Effects" : "Models")}/{name}/{name}.prefab";
+            public string Asset() => $"Assets/LocalAI/{(kind == "vfx" ? "Effects" : kind == "3d" ? "Models" : "Textures")}/{name}/{name}.prefab";
         }
 
         [MenuItem("Tools/Local AI/Import effects and models...")]
@@ -55,14 +55,14 @@ namespace LocalAI.Editor
         void Refresh()
         {
             found.Clear();
-            foreach (var (kind, file) in new[] { ("vfx", "effect.json"), ("3d", "model.json") })
+            foreach (var (kind, file) in new[] { ("vfx", "effect.json"), ("3d", "model.json"), ("textures", "surface.json") })
             {
                 string place = Path.Combine(output ?? "", kind);
                 if (!Directory.Exists(place)) continue;
                 foreach (var d in Directory.GetDirectories(place))
                 {
                     string f = Path.Combine(d, "Unity", file);
-                    if (File.Exists(f)) found.Add(new Item { name = Path.GetFileName(d), folder = Path.Combine(d, "Unity"), effect = kind == "vfx", time = File.GetLastWriteTime(f) });
+                    if (File.Exists(f)) found.Add(new Item { name = Path.GetFileName(d), folder = Path.Combine(d, "Unity"), kind = kind, time = File.GetLastWriteTime(f) });
                 }
             }
             found.Sort((a, b) => b.time.CompareTo(a.time));
@@ -91,7 +91,7 @@ namespace LocalAI.Editor
                 {
                     string asset = x.Asset();
                     bool here = File.Exists(asset);
-                    EditorGUILayout.LabelField((x.effect ? T("Effect", "Effekt") : T("Model", "Modell")) + "   " + x.name, here ? T("in the project", "a projektben van") : x.time.ToString("yyyy-MM-dd HH:mm"));
+                    EditorGUILayout.LabelField((x.kind == "vfx" ? T("Effect", "Effekt") : x.kind == "3d" ? T("Model", "Modell") : T("Texture", "Textúra")) + "   " + x.name, here ? T("in the project", "a projektben van") : x.time.ToString("yyyy-MM-dd HH:mm"));
                     if (GUILayout.Button(here ? T("Again", "Újra") : T("Import", "Behozás"), GUILayout.Width(70))) Show(Bring(x.folder));
                     using (new EditorGUI.DisabledScope(!here))
                         if (GUILayout.Button(T("Into scene", "Jelenetbe"), GUILayout.Width(80))) Place(AssetDatabase.LoadAssetAtPath<GameObject>(asset));
@@ -104,8 +104,9 @@ namespace LocalAI.Editor
         {
             if (File.Exists(Path.Combine(folder, "effect.json"))) return EffectImporter.Import(folder);
             if (File.Exists(Path.Combine(folder, "model.json"))) return ModelImport.Import(folder);
+            if (File.Exists(Path.Combine(folder, "surface.json"))) return ModelImport.ImportTextures(folder);
             if (Directory.Exists(Path.Combine(folder, "Unity"))) return Bring(Path.Combine(folder, "Unity"));
-            throw new FileNotFoundException($"No effect.json or model.json in {folder}");
+            throw new FileNotFoundException($"No effect.json, model.json or surface.json in {folder}");
         }
 
         static void Show(GameObject o)

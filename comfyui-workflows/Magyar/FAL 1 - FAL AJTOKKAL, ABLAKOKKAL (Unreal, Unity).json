@@ -1,0 +1,1443 @@
+{
+ "id": "46730bcc-c68c-52b3-968a-faeacf14a585",
+ "revision": 0,
+ "last_node_id": 15,
+ "last_link_id": 14,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -680,
+    40
+   ],
+   "size": [
+    600,
+    1060
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "",
+   "properties": {},
+   "widgets_values": [
+    "## Fal ajtókkal és ablakokkal\n1. **Anyagok** (bal oldalt): írd le, miből legyen a fal felső fele, az alsó fele, és mi látszódjon ott, ahol lehullott. Magyarul is érti.\n2. **Ajtó és ablak**: írd le, milyen legyen: *régi tölgyfa dupla ajtó boltívvel, vasalt*, *kórházi ajtó, karcos fehér acél, 110x215*. Amit ért: boltíves, lapos íves, csúcsíves; egy vagy dupla szárny; deszka, kazettás, sima, üveges, kórházi; méret cm-ben. Pontosan a nyílásba illik.\n3. **Méretek**: milyen széles és magas a fal, és hol vannak a nyílások. A rajzon egy ember is áll mellette. Ez nem kér időt: jelöld ki az utolsó zöld dobozt, **Ctrl+M**, és először itt próbálgass.\n4. **Kidolgozás**: mennyi hullott le, kosz, festett csík, lábazat, ütközőléc. **Run**.\n\n**Szabványos méretek** (a nyílás a falban, cm)\n| | |\n|---|---|\n| szobaajtó | 90 x 210 |\n| bejárati ajtó | 100 x 210 |\n| kórházi (ágy is átfér) | 130 x 210 |\n| dupla ajtó | 160 vagy 180 x 210 |\n| ablak | 120 x 150, a párkány 90-en |\n| belmagasság | 260-275, régi ház és kórház 300-350 |\n| férfi / nő | 175-185 / 160-170 |\n\n**Amit kapsz** az `output\\3d\\wall_...` mappában: egy GLB, és minden rész külön FBX-ben, ütközéssel (az ajtószárny a zsanérnál fordul).\n- **Unreal**: *Tools > Execute Python Script* > `C:\\AI\\unreal-models.py`. Az egész falból kész Blueprint lesz.\n- **Unity**: *Tools > Local AI > Import*.\n\n**textures** az utolsó dobozban: *baked* = minden folt egyedi. *separate* = kis, ismétlődő anyagok sok falhoz; a repedéseket matricával teszed rá a motorban.\n\n**Kevésbé élethű?** Az anyagdobozokban a *style* legyen *stylized*.\n\nMindent a Z-Image-Turbo rajzol (Apache-2.0): **eladható játékhoz is használhatod.**"
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "GameDev3DSurface",
+   "pos": [
+    0,
+    60
+   ],
+   "size": [
+    430,
+    480
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "kind"
+     }
+    },
+    {
+     "name": "style",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "style"
+     }
+    },
+    {
+     "name": "area",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "area"
+     }
+    },
+    {
+     "name": "covers_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "covers_m"
+     }
+    },
+    {
+     "name": "row_cm",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "row_cm"
+     }
+    },
+    {
+     "name": "size",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "size"
+     }
+    },
+    {
+     "name": "relief",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "relief"
+     }
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    },
+    {
+     "name": "own_picture",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "material",
+     "type": "GAMEDEV3D_SURFACE",
+     "links": [
+      3,
+      7
+     ]
+    },
+    {
+     "name": "preview",
+     "type": "IMAGE",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "title": "1. FELSŐ FÉL (vagy az egész fal)",
+   "properties": {
+    "Node name for S&R": "GameDev3DSurface"
+   },
+   "widgets_values": [
+    "halványzöld festett vakolat, régi, foltos, hajszálrepedésekkel",
+    "stone, plaster, tile, wood...",
+    "realistic",
+    "large (4 x the area)",
+    2.0,
+    0.0,
+    "4096",
+    1.0,
+    11,
+    "fixed"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 3,
+   "type": "GameDev3DSurface",
+   "pos": [
+    0,
+    590
+   ],
+   "size": [
+    430,
+    480
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "kind"
+     }
+    },
+    {
+     "name": "style",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "style"
+     }
+    },
+    {
+     "name": "area",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "area"
+     }
+    },
+    {
+     "name": "covers_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "covers_m"
+     }
+    },
+    {
+     "name": "row_cm",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "row_cm"
+     }
+    },
+    {
+     "name": "size",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "size"
+     }
+    },
+    {
+     "name": "relief",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "relief"
+     }
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    },
+    {
+     "name": "own_picture",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "material",
+     "type": "GAMEDEV3D_SURFACE",
+     "links": [
+      4
+     ]
+    },
+    {
+     "name": "preview",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "2. ALSÓ FÉL: csempe, olajfesték...",
+   "properties": {
+    "Node name for S&R": "GameDev3DSurface"
+   },
+   "widgets_values": [
+    "régi fehér négyzetes falicsempe, koszos fugával",
+    "stone, plaster, tile, wood...",
+    "realistic",
+    "normal",
+    1.5,
+    15.0,
+    "2048",
+    1.0,
+    12,
+    "fixed"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 4,
+   "type": "GameDev3DSurface",
+   "pos": [
+    0,
+    1120
+   ],
+   "size": [
+    430,
+    480
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "kind"
+     }
+    },
+    {
+     "name": "style",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "style"
+     }
+    },
+    {
+     "name": "area",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "area"
+     }
+    },
+    {
+     "name": "covers_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "covers_m"
+     }
+    },
+    {
+     "name": "row_cm",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "row_cm"
+     }
+    },
+    {
+     "name": "size",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "size"
+     }
+    },
+    {
+     "name": "relief",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "relief"
+     }
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    },
+    {
+     "name": "own_picture",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "material",
+     "type": "GAMEDEV3D_SURFACE",
+     "links": [
+      5
+     ]
+    },
+    {
+     "name": "preview",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "3. ALATTA: ez látszik, ahol lehullott",
+   "properties": {
+    "Node name for S&R": "GameDev3DSurface"
+   },
+   "widgets_values": [
+    "régi vörös téglafal, omladozó szürke habarccsal",
+    "stone, plaster, tile, wood...",
+    "realistic",
+    "normal",
+    1.5,
+    7.5,
+    "2048",
+    1.0,
+    13,
+    "fixed"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 5,
+   "type": "GameDev3DDecals",
+   "pos": [
+    470,
+    1120
+   ],
+   "size": [
+    430,
+    400
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "edges",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "edges"
+     }
+    },
+    {
+     "name": "style",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "style"
+     }
+    },
+    {
+     "name": "size",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "size"
+     }
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stickers",
+     "type": "GAMEDEV3D_DECALS",
+     "links": [
+      6,
+      8
+     ]
+    },
+    {
+     "name": "preview",
+     "type": "IMAGE",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "title": "4. MATRICÁK: repedés, folt, plakát",
+   "properties": {
+    "Node name for S&R": "GameDev3DDecals"
+   },
+   "widgets_values": [
+    "hosszú repedés elágazásokkal (170cm)\nbarna beázás folt, lefolyó csíkokkal (130cm)\nfekete penész (100cm)",
+    "soft (crack, stain, dirt, paint)",
+    "realistic",
+    "1024",
+    43,
+    "fixed"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 6,
+   "type": "GameDev3DJoinery",
+   "pos": [
+    470,
+    60
+   ],
+   "size": [
+    430,
+    380
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "door",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "door"
+     }
+    },
+    {
+     "name": "window",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "window"
+     }
+    },
+    {
+     "name": "style",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "style"
+     }
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "doors_windows",
+     "type": "GAMEDEV3D_JOINERY",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "materials",
+     "type": "IMAGE",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "title": "5. AJTÓ ÉS ABLAK leírásból",
+   "properties": {
+    "Node name for S&R": "GameDev3DJoinery"
+   },
+   "widgets_values": [
+    "kórházi ajtó, karcos fehérre festett acél, 110x215",
+    "régi ablak hámló fehér festékkel, kis osztásokkal, boltíves, 120x170",
+    "realistic",
+    5,
+    "fixed"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 7,
+   "type": "GameDev3DWallPlan",
+   "pos": [
+    470,
+    490
+   ],
+   "size": [
+    430,
+    580
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "width_m"
+     }
+    },
+    {
+     "name": "height_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "height_m"
+     }
+    },
+    {
+     "name": "thickness",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "thickness"
+     }
+    },
+    {
+     "name": "openings",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "openings"
+     }
+    },
+    {
+     "name": "door",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "door"
+     }
+    },
+    {
+     "name": "window",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "window"
+     }
+    },
+    {
+     "name": "door_look",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "door_look"
+     }
+    },
+    {
+     "name": "window_look",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "window_look"
+     }
+    },
+    {
+     "name": "door_top",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "door_top"
+     }
+    },
+    {
+     "name": "window_top",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "window_top"
+     }
+    },
+    {
+     "name": "door_leaves",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "door_leaves"
+     }
+    },
+    {
+     "name": "door_open",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "door_open"
+     }
+    },
+    {
+     "name": "doors_and_windows",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "doors_and_windows"
+     }
+    },
+    {
+     "name": "character_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "character_m"
+     }
+    },
+    {
+     "name": "own_openings",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "own_openings"
+     }
+    },
+    {
+     "name": "doors_windows",
+     "type": "GAMEDEV3D_JOINERY",
+     "link": 1,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "wall",
+     "type": "GAMEDEV3D_WALL",
+     "links": [
+      2
+     ]
+    },
+    {
+     "name": "drawing",
+     "type": "IMAGE",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "title": "6. MÉRETEK, és hol vannak a nyílások",
+   "properties": {
+    "Node name for S&R": "GameDev3DWallPlan"
+   },
+   "widgets_values": [
+    5.0,
+    3.2,
+    "25 cm",
+    "door + window",
+    "room 90 x 210",
+    "room 120 x 150",
+    "panels (home)",
+    "two sashes",
+    "straight",
+    "straight",
+    "automatic",
+    30.0,
+    true,
+    1.8,
+    "door 90x210 at 0.5\nwindow 120x150 at 2.2 sill 90 round arch"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 8,
+   "type": "GameDev3DWallFinish",
+   "pos": [
+    940,
+    60
+   ],
+   "size": [
+    500,
+    760
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "wall",
+     "type": "GAMEDEV3D_WALL",
+     "link": 2
+    },
+    {
+     "name": "upper",
+     "type": "GAMEDEV3D_SURFACE",
+     "link": 3
+    },
+    {
+     "name": "lower_height_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "lower_height_m"
+     }
+    },
+    {
+     "name": "upper_broken",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "upper_broken"
+     }
+    },
+    {
+     "name": "lower_broken",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "lower_broken"
+     }
+    },
+    {
+     "name": "dirt",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "dirt"
+     }
+    },
+    {
+     "name": "sticker_count",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "sticker_count"
+     }
+    },
+    {
+     "name": "line_colour",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "line_colour"
+     }
+    },
+    {
+     "name": "paint_colour",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "paint_colour"
+     }
+    },
+    {
+     "name": "skirting_cm",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "skirting_cm"
+     }
+    },
+    {
+     "name": "crash_rail",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "crash_rail"
+     }
+    },
+    {
+     "name": "textures",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "textures"
+     }
+    },
+    {
+     "name": "pixels_per_m",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "pixels_per_m"
+     }
+    },
+    {
+     "name": "back",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "back"
+     }
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    },
+    {
+     "name": "name",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "name"
+     }
+    },
+    {
+     "name": "engine",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "engine"
+     }
+    },
+    {
+     "name": "lower",
+     "type": "GAMEDEV3D_SURFACE",
+     "link": 4,
+     "shape": 7
+    },
+    {
+     "name": "under",
+     "type": "GAMEDEV3D_SURFACE",
+     "link": 5,
+     "shape": 7
+    },
+    {
+     "name": "stickers",
+     "type": "GAMEDEV3D_DECALS",
+     "link": 6,
+     "shape": 7
+    },
+    {
+     "name": "door_material",
+     "type": "GAMEDEV3D_SURFACE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D",
+     "links": [
+      11
+     ]
+    },
+    {
+     "name": "front",
+     "type": "IMAGE",
+     "links": [
+      10
+     ]
+    },
+    {
+     "name": "folder",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "title": "7. KIDOLGOZÁS ÉS MENTÉS",
+   "properties": {
+    "Node name for S&R": "GameDev3DWallFinish"
+   },
+   "widgets_values": [
+    1.5,
+    0.12,
+    0.08,
+    0.4,
+    4,
+    "#3f6b5c",
+    "#c9d2c4",
+    0.0,
+    false,
+    "one picture for this wall (baked)",
+    "1024",
+    "same as the front",
+    1,
+    "fixed",
+    "wall",
+    "Unreal + Unity"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 9,
+   "type": "GameDev3DSaveTextures",
+   "pos": [
+    940,
+    870
+   ],
+   "size": [
+    500,
+    220
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "name",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "name"
+     }
+    },
+    {
+     "name": "engine",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "engine"
+     }
+    },
+    {
+     "name": "material",
+     "type": "GAMEDEV3D_SURFACE",
+     "link": 7,
+     "shape": 7
+    },
+    {
+     "name": "stickers",
+     "type": "GAMEDEV3D_DECALS",
+     "link": 8,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "folder",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "title": "Csak az anyagok és matricák (Ctrl+M kapcsolja be)",
+   "properties": {
+    "Node name for S&R": "GameDev3DSaveTextures"
+   },
+   "widgets_values": [
+    "",
+    "Unreal + Unity"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 10,
+   "type": "PreviewImage",
+   "pos": [
+    1500,
+    60
+   ],
+   "size": [
+    900,
+    600
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "A rajz, mellette egy ember",
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 11,
+   "type": "PreviewImage",
+   "pos": [
+    1500,
+    700
+   ],
+   "size": [
+    900,
+    640
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "A kész fal elölről",
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 12,
+   "type": "Preview3DAdvanced",
+   "pos": [
+    2440,
+    60
+   ],
+   "size": [
+    900,
+    900
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_FBX,FILE_3D_OBJ,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
+     "link": 11
+    },
+    {
+     "name": "viewport_state",
+     "type": "LOAD_3D",
+     "link": null
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "height"
+     }
+    },
+    {
+     "name": "model_3d_info",
+     "type": "LOAD3D_MODEL_INFO",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "camera_info",
+     "type": "LOAD3D_CAMERA",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D",
+     "links": []
+    },
+    {
+     "name": "model_3d_info",
+     "type": "LOAD3D_MODEL_INFO",
+     "links": []
+    },
+    {
+     "name": "camera_info",
+     "type": "LOAD3D_CAMERA",
+     "links": []
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "links": []
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": []
+    }
+   ],
+   "title": "A kész fal (output\\3d)",
+   "properties": {
+    "Node name for S&R": "Preview3DAdvanced"
+   },
+   "widgets_values": [
+    "",
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": 13,
+   "type": "PreviewImage",
+   "pos": [
+    0,
+    1640
+   ],
+   "size": [
+    430,
+    330
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "1. FELSŐ FÉL (vagy az egész fal)",
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 14,
+   "type": "PreviewImage",
+   "pos": [
+    470,
+    1640
+   ],
+   "size": [
+    430,
+    330
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "4. MATRICÁK: repedés, folt, plakát",
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 15,
+   "type": "PreviewImage",
+   "pos": [
+    940,
+    1120
+   ],
+   "size": [
+    500,
+    400
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "5. AJTÓ ÉS ABLAK leírásból",
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": []
+  }
+ ],
+ "links": [
+  [
+   1,
+   6,
+   0,
+   7,
+   15,
+   "GAMEDEV3D_JOINERY"
+  ],
+  [
+   2,
+   7,
+   0,
+   8,
+   0,
+   "GAMEDEV3D_WALL"
+  ],
+  [
+   3,
+   2,
+   0,
+   8,
+   1,
+   "GAMEDEV3D_SURFACE"
+  ],
+  [
+   4,
+   3,
+   0,
+   8,
+   17,
+   "GAMEDEV3D_SURFACE"
+  ],
+  [
+   5,
+   4,
+   0,
+   8,
+   18,
+   "GAMEDEV3D_SURFACE"
+  ],
+  [
+   6,
+   5,
+   0,
+   8,
+   19,
+   "GAMEDEV3D_DECALS"
+  ],
+  [
+   7,
+   2,
+   0,
+   9,
+   2,
+   "GAMEDEV3D_SURFACE"
+  ],
+  [
+   8,
+   5,
+   0,
+   9,
+   3,
+   "GAMEDEV3D_DECALS"
+  ],
+  [
+   9,
+   7,
+   1,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
+   10,
+   8,
+   1,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   11,
+   8,
+   0,
+   12,
+   0,
+   "FILE_3D"
+  ],
+  [
+   12,
+   2,
+   1,
+   13,
+   0,
+   "IMAGE"
+  ],
+  [
+   13,
+   5,
+   1,
+   14,
+   0,
+   "IMAGE"
+  ],
+  [
+   14,
+   6,
+   1,
+   15,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "BEÁLLÍTÁSOK: balról jobbra",
+   "bounding": [
+    -20,
+    -20,
+    1480,
+    1640
+   ],
+   "color": "#2c8a3e",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.5,
+   "offset": [
+    760,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

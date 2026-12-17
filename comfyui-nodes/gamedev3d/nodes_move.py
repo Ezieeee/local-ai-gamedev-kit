@@ -10,7 +10,7 @@ import numpy as np
 import folder_paths
 from comfy_api.latest import IO, Types
 
-from . import run
+from . import nodes_size, run
 
 CATEGORY = "3d/gamedev"
 MOVES = ["off", "person: skeleton only", "person: motion from text", "creature: skeleton only", "creature: idle, walk, trot, run"]
@@ -93,25 +93,31 @@ class Move(IO.ComfyNode):
                                 tooltip="One line = one animation, in English.\n\"name: text\" gives it a name. \"a person walks > sits down\" = one after the other. \"(3s)\" at the end = its own length.\nFor creatures: leave it, all four steps are made."),
                 IO.Float.Input("seconds", default=5., min=1., max=10., step=.5, tooltip="Length of a motion made from text."),
                 IO.Int.Input("seed", default=1, min=0, max=0xffffffffffffffff, control_after_generate=True, tooltip="Another number = another take of the same text."),
-                IO.Float.Input("height", default=1.8, min=.02, max=100., step=.01, tooltip="Height of the finished model in metres."),
+                IO.Float.Input("height", default=1.8, min=0., max=100., step=.01, tooltip="Height of the finished model in metres. 0 = as it comes, for example from the box Real Size. Man 1.75 to 1.85, woman 1.60 to 1.70, a child of ten 1.40. Doors are 2.10 high, so a monster above 2.00 does not fit through."),
                 IO.Boolean.Input("in_place", default=False, tooltip="On: the character stays at one spot (for blend spaces). Off: it really walks, the root bone carries the steps (root motion)."),
                 IO.Boolean.Input("loop", default=False, tooltip="Cuts every motion so that its end runs into its beginning without a jump. Good for idle, walk and run, not for an attack."),
                 IO.String.Input("filename_prefix", default="3d/animated", advanced=True),
                 IO.Combo.Input("engine", options=run.ENGINES, default=run.ENGINES[0],
                                tooltip="Unreal: GLB and FBX with DirectX normal map and ORM.\nUnity: a folder \"Unity\" with an FBX in metres and the textures the way Unity reads them; bring it in with Tools > Local AI > Import.\nWith \"off\" above, Unity still gets the model, without a skeleton."),
+                IO.Int.Input("lods", default=3, min=0, max=3, optional=True, tooltip="LOD: how many lighter versions are made for when the model is far away, with 50, 20 and 8 percent of the triangles. Unity switches between them by itself. For Unreal they are in the folder LOD; a model without a skeleton does not need them there, Nanite does it. 0 = none."),
             ],
             outputs=[IO.File3DAny.Output(display_name="model_3d")],
             hidden=[IO.Hidden.unique_id],
         )
 
     @classmethod
-    def execute(cls, model_3d, move, motions, seconds, seed, height, in_place, loop, filename_prefix, engine=run.ENGINES[0]):
+    def execute(cls, model_3d, move, motions, seconds, seed, height, in_place, loop, filename_prefix, engine=run.ENGINES[0], lods=3):
         if move == "off" and "Unity" not in engine:
             return IO.NodeOutput(model_3d)
         blender()                                                       # say it now and not after five minutes
         who, what = move.split(": ", 1) if move != "off" else ("", "")
         clips = read_prompts(motions, seconds) if what == "motion from text" else []
         data = model_3d.get_bytes()
+        if not height:
+            if data[:4] != b"glTF":
+                raise ValueError("Type the height of the model in metres, for example 1.8.")
+            low, high = nodes_size.bounds(nodes_size.read_glb(data)[0])
+            height = round(float(high[1] - low[1]), 3)
         model = cache("model", hashlib.sha256(data).hexdigest()) + "." + (model_3d.format or "glb")
         if not os.path.exists(model):
             with open(model, "wb") as f:
@@ -120,7 +126,7 @@ class Move(IO.ComfyNode):
         if move == "off":
             name, folder = cls.place(re.sub(r"animated$", "static", filename_prefix))
             target = os.path.join(folder, "Unity", f"{name}.fbx")
-            cls.build({"model": model, "name": name, "height": height, "outputs": [], "unity": target, "motions": []})
+            cls.build({"model": model, "name": name, "height": height, "outputs": [], "unity": target, "motions": [], "lods": lods})
             return cls.done(f"no skeleton\noutput\\{os.path.relpath(target, folder_paths.get_output_directory())}", model_3d)
 
         # 1. skeleton
@@ -160,7 +166,7 @@ class Move(IO.ComfyNode):
         name, folder = cls.place(filename_prefix)
         files = [os.path.join(folder, f"{name}.{kind}") for kind in ("fbx", "glb")] if "Unreal" in engine else [os.path.join(folder, f"{name}.glb")]
         unity = os.path.join(folder, "Unity", f"{name}.fbx") if "Unity" in engine else None
-        cls.build({"model": model, "rig": rig, "name": name, "fps": 30, "outputs": files, "unity": unity, "root_motion": not in_place,
+        cls.build({"model": model, "rig": rig, "name": name, "fps": 30, "lods": lods, "outputs": files, "unity": unity, "root_motion": not in_place,
                    "person": who == "person", "loop": loop or what.startswith("idle"), "motions": [{"name": n, "file": os.path.join(moved, n + ".npz")} for n in names]})
         bones = len(np.load(rig)["names"])
         text = f"{bones} bones" + (f", {len(names)} motion{'s' * (len(names) > 1)}: {', '.join(names)}" if names else "")

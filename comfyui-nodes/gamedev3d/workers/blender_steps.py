@@ -1,9 +1,11 @@
 """Runs inside Blender:  blender -b --factory-startup -P blender_steps.py -- extract model.glb mesh.npz
                          blender -b --factory-startup -P blender_steps.py -- build job.json"""
 import json
+import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -120,6 +122,35 @@ def write_textures(o, folder, name, unity=False):
             color.image = save(color.image, read(color.image), "BC", part)
 
 
+def lighter(o, count):
+    """The same model with 50, 20 and 8 percent of its triangles, for when it is far away. The texture and the skin weights stay."""
+    made = []
+    for share in (.5, .2, .08)[:count]:
+        if len(o.data.polygons) * share < 100:
+            break
+        p = o.copy()
+        p.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(p)
+        bpy.ops.object.select_all(action="DESELECT")
+        bpy.context.view_layer.objects.active = p
+        p.select_set(True)
+        bm = bmesh.new()
+        bm.from_mesh(p.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=max(p.dimensions) * 1e-6)                # the texture seams are open in a GLB and would tear
+        bm.to_mesh(p.data)
+        bm.free()
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+        m = p.modifiers.new("Decimate", "DECIMATE")
+        m.ratio, m.use_collapse_triangulate = share, True
+        while p.modifiers[0] != m:                                      # before the skeleton
+            bpy.ops.object.modifier_move_up(modifier=m.name)
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50))
+        p.name = p.data.name = f"{o.name}_LOD{len(made) + 1}"
+        made.append(p)
+    return made
+
+
 def build(job):
     for target in [*job["outputs"], *([job["unity"]] if job.get("unity") else [])]:                                        # FBX in centimetres, GLB in metres
         unity = target == job.get("unity")
@@ -136,6 +167,8 @@ def build(job):
             o.name = o.data.name = job["name"]
             os.makedirs(os.path.dirname(target), exist_ok=True)
             write_textures(o, os.path.join(os.path.dirname(target), "textures"), job["name"], True)
+            if lighter(o, job.get("lods", 0)):                          # Unity makes a LOD Group out of these names
+                o.name = o.data.name = job["name"] + "_LOD0"
             bpy.ops.export_scene.fbx(filepath=target, object_types={"MESH"}, mesh_smooth_type="FACE", use_tspace=True, bake_anim=False, path_mode="STRIP", apply_scale_options="FBX_SCALE_NONE")
             print("SAVED", target, flush=True)
             continue
@@ -240,6 +273,19 @@ def build(job):
         os.makedirs(os.path.dirname(target), exist_ok=True)
         if fbx:
             write_textures(o, os.path.join(os.path.dirname(target), "textures"), job["name"], unity)
+            lods = lighter(o, job.get("lods", 0))
+            if unity and lods:
+                o.name = o.data.name = job["name"] + "_LOD0"
+            elif lods:                                                  # Unreal takes every level as a file of its own
+                os.makedirs(os.path.join(os.path.dirname(target), "LOD"), exist_ok=True)
+                for p in lods:
+                    bpy.ops.object.select_all(action="DESELECT")
+                    arm.select_set(True)
+                    p.select_set(True)
+                    bpy.ops.export_scene.fbx(filepath=os.path.join(os.path.dirname(target), "LOD", p.name + ".fbx"), use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
+                                             mesh_smooth_type="FACE", use_tspace=True, bake_anim=False, path_mode="STRIP", apply_scale_options="FBX_SCALE_NONE")
+                for p in lods:
+                    bpy.data.objects.remove(p, do_unlink=True)
             bpy.ops.export_scene.fbx(filepath=target, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, mesh_smooth_type="FACE", use_tspace=True,
                                      bake_anim=bool(job["motions"]), bake_anim_use_nla_strips=True, bake_anim_use_all_actions=False,
                                      bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0., path_mode="STRIP" if unity else "COPY", embed_textures=not unity,

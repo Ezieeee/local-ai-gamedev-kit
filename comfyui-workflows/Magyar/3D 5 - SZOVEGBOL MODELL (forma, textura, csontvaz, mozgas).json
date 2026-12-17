@@ -1,956 +1,1045 @@
 {
-  "id": "461c6093-2791-5892-ace1-8f312e9cdcb2",
-  "revision": 0,
-  "last_node_id": 11,
-  "last_link_id": 20,
-  "nodes": [
-    {
-      "id": 1,
-      "type": "MarkdownNote",
-      "pos": [
-        -1120,
-        40
-      ],
-      "size": [
-        560,
-        760
-      ],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "MarkdownNote"
-      },
-      "widgets_values": [
-        "## Szövegből 3D modell\n1. Az **első zöld dobozba írd be, mit szeretnél**, magyarul vagy angolul: *félig nyitott kartondoboz*, *rozsdás olajlámpa*, *középkori lovag páncélban*.\n2. Válaszd ki a fajtáját: **object** = tárgy, **person (T pose)** = ember, csontvázhoz jó pózban, **creature** = állat, szörny.\n3. **Run**. A rajz a doboz alatt jelenik meg. Nem tetszik? Írj be más *változat* számot.\n\nGyors próba: jelöld ki a FORMA dobozt, **Ctrl+M**, így csak a kép készül el. Ha jó, ugyanígy kapcsold vissza, és Run: a kép nem készül újra.\n\n**A többi doboz** ugyanaz, mint a *3D 0*-ban. Tárgyhoz *TRELLIS.2* és *off* a mozgásnál (így van beállítva). Emberhez *TripoSG + Direct3D-V3* és *person: motion from text*.\n\n**Melyik motorhoz** (az utolsó doboz alja): *Unreal* = GLB + FBX, *Unity* = `Unity` mappa, amit a Unityben a *Tools > Local AI* ablak hoz be, *Unreal + Unity* = mindkettő.\n\nA képet a Z-Image-Turbo rajzolja (Apache-2.0): **eladható játékba is teheted.**"
-      ],
-      "color": "#432",
-      "bgcolor": "#653"
-    },
-    {
-      "id": 2,
-      "type": "GameDev3DWords",
-      "pos": [
-        -520,
-        40
-      ],
-      "size": [
-        420,
-        330
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "text",
-          "name": "text",
-          "type": "STRING",
-          "link": null,
-          "widget": {
-            "name": "text"
-          },
-          "label": "mit szeretnél"
-        },
-        {
-          "localized_name": "kind",
-          "name": "kind",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "kind"
-          },
-          "label": "mi ez"
-        },
-        {
-          "localized_name": "add_details",
-          "name": "add_details",
-          "type": "BOOLEAN",
-          "link": null,
-          "widget": {
-            "name": "add_details"
-          },
-          "label": "részletek hozzáadása"
-        },
-        {
-          "localized_name": "size",
-          "name": "size",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "size"
-          },
-          "label": "kép mérete"
-        },
-        {
-          "localized_name": "seed",
-          "name": "seed",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "seed"
-          },
-          "label": "változat (seed)"
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            2,
-            3,
-            20
-          ],
-          "label": "kép"
-        },
-        {
-          "localized_name": "description",
-          "name": "description",
-          "type": "STRING",
-          "links": [],
-          "label": "leírás"
-        }
-      ],
-      "title": "0. SZÖVEG: mit szeretnél",
-      "properties": {
-        "Node name for S&R": "GameDev3DWords"
-      },
-      "widgets_values": [
-        "félig nyitott kartondoboz",
-        "object",
-        true,
-        "1536",
-        1,
-        "fixed"
-      ],
-      "color": "#1f6b2e",
-      "bgcolor": "#17431f"
-    },
-    {
-      "id": 3,
-      "type": "LoadBackgroundRemovalModel",
-      "pos": [
-        -520,
-        440
-      ],
-      "size": [
-        420,
-        80
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "bg_removal_name",
-          "name": "bg_removal_name",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "bg_removal_name"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "bg_model",
-          "name": "bg_model",
-          "type": "BACKGROUND_REMOVAL",
-          "links": [
-            1
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "LoadBackgroundRemovalModel"
-      },
-      "widgets_values": [
-        "lucida.safetensors"
-      ],
-      "title": "Háttér eltávolítása"
-    },
-    {
-      "id": 4,
-      "type": "RemoveBackground",
-      "pos": [
-        -520,
-        560
-      ],
-      "size": [
-        420,
-        80
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "bg_removal_model",
-          "name": "bg_removal_model",
-          "type": "BACKGROUND_REMOVAL",
-          "link": 1
-        },
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "link": 2
-        },
-        {
-          "localized_name": "resolution",
-          "name": "resolution",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "resolution"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": [
-            4
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "RemoveBackground"
-      },
-      "widgets_values": [
-        1024
-      ],
-      "title": "A tárgy kivágása"
-    },
-    {
-      "id": 5,
-      "type": "GameDev3DModel",
-      "pos": [
-        0,
-        60
-      ],
-      "size": [
-        430,
-        260
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "link": 3,
-          "label": "kép"
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "link": 4,
-          "label": "maszk"
-        },
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "model"
-          },
-          "label": "modell"
-        },
-        {
-          "localized_name": "detail",
-          "name": "detail",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "detail"
-          },
-          "label": "részletesség"
-        },
-        {
-          "localized_name": "seed",
-          "name": "seed",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "seed"
-          },
-          "label": "változat (seed)"
-        },
-        {
-          "localized_name": "steps",
-          "name": "steps",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "steps"
-          },
-          "label": "lépések"
-        },
-        {
-          "localized_name": "relief",
-          "name": "relief",
-          "type": "FLOAT",
-          "link": null,
-          "widget": {
-            "name": "relief"
-          },
-          "label": "domborzat mélysége"
-        },
-        {
-          "localized_name": "best_slow",
-          "name": "best_slow",
-          "type": "BOOLEAN",
-          "link": null,
-          "widget": {
-            "name": "best_slow"
-          },
-          "label": "legszebb, de lassú (TRELLIS.2)"
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "GAMEDEV3D_MODEL",
-          "links": [
-            5
-          ],
-          "label": "modell"
-        },
-        {
-          "localized_name": "mesh",
-          "name": "mesh",
-          "type": "MESH",
-          "links": [],
-          "label": "háló"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "GameDev3DModel"
-      },
-      "widgets_values": [
-        "TRELLIS.2",
-        "1536",
-        1,
-        "fixed",
-        24,
-        2.0,
-        false
-      ],
-      "title": "1. FORMA: melyik modell készítse",
-      "color": "#1f6b2e",
-      "bgcolor": "#2c8a3e"
-    },
-    {
-      "id": 6,
-      "type": "GameDev3DLowPoly",
-      "pos": [
-        470,
-        60
-      ],
-      "size": [
-        430,
-        230
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "GAMEDEV3D_MODEL",
-          "link": 5,
-          "label": "modell"
-        },
-        {
-          "localized_name": "kind",
-          "name": "kind",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "kind"
-          },
-          "label": "háló fajtája"
-        },
-        {
-          "localized_name": "polygons",
-          "name": "polygons",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "polygons"
-          },
-          "label": "sokszögek száma"
-        },
-        {
-          "localized_name": "face_detail",
-          "name": "face_detail",
-          "type": "FLOAT",
-          "link": null,
-          "widget": {
-            "name": "face_detail"
-          },
-          "label": "arc sűrűsége (x)"
-        },
-        {
-          "localized_name": "flat_surfaces",
-          "name": "flat_surfaces",
-          "type": "BOOLEAN",
-          "link": null,
-          "widget": {
-            "name": "flat_surfaces"
-          },
-          "label": "sík felületek, éles szélek"
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "GAMEDEV3D_MODEL",
-          "links": [
-            6
-          ],
-          "label": "modell"
-        },
-        {
-          "localized_name": "mesh",
-          "name": "mesh",
-          "type": "MESH",
-          "links": [],
-          "label": "háló"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "GameDev3DLowPoly"
-      },
-      "widgets_values": [
-        "triangles",
-        30000,
-        4.0,
-        false
-      ],
-      "title": "2. HÁLÓ: hány sokszög legyen",
-      "color": "#1f6b2e",
-      "bgcolor": "#2c8a3e"
-    },
-    {
-      "id": 7,
-      "type": "GameDev3DTexture",
-      "pos": [
-        940,
-        60
-      ],
-      "size": [
-        430,
-        230
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "GAMEDEV3D_MODEL",
-          "link": 6,
-          "label": "modell"
-        },
-        {
-          "localized_name": "size",
-          "name": "size",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "size"
-          },
-          "label": "textúra mérete"
-        },
-        {
-          "localized_name": "seed",
-          "name": "seed",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "seed"
-          },
-          "label": "változat (seed)"
-        },
-        {
-          "localized_name": "picture_detail",
-          "name": "picture_detail",
-          "type": "FLOAT",
-          "link": null,
-          "widget": {
-            "name": "picture_detail"
-          },
-          "label": "finom részletek a képről"
-        },
-        {
-          "localized_name": "steps",
-          "name": "steps",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "steps"
-          },
-          "label": "lépések"
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "model_3d",
-          "name": "model_3d",
-          "type": "FILE_3D_GLB",
-          "links": [
-            7,
-            8
-          ],
-          "label": "3D modell"
-        },
-        {
-          "localized_name": "mesh",
-          "name": "mesh",
-          "type": "MESH",
-          "links": [],
-          "label": "háló"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "GameDev3DTexture"
-      },
-      "widgets_values": [
-        "4096",
-        42,
-        "fixed",
-        1.0,
-        24
-      ],
-      "title": "3. TEXTÚRA: méret és részletek",
-      "color": "#1f6b2e",
-      "bgcolor": "#2c8a3e"
-    },
-    {
-      "id": 8,
-      "type": "GameDev3DMove",
-      "pos": [
-        1410,
-        60
-      ],
-      "size": [
-        520,
-        590
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model_3d",
-          "name": "model_3d",
-          "type": "*",
-          "link": 7,
-          "label": "3D modell"
-        },
-        {
-          "localized_name": "move",
-          "name": "move",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "move"
-          },
-          "label": "mi mozgassa"
-        },
-        {
-          "localized_name": "motions",
-          "name": "motions",
-          "type": "STRING",
-          "link": null,
-          "widget": {
-            "name": "motions"
-          },
-          "label": "mozgások (soronként egy, angolul)"
-        },
-        {
-          "localized_name": "seconds",
-          "name": "seconds",
-          "type": "FLOAT",
-          "link": null,
-          "widget": {
-            "name": "seconds"
-          },
-          "label": "hossz (mp)"
-        },
-        {
-          "localized_name": "seed",
-          "name": "seed",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "seed"
-          },
-          "label": "változat (seed)"
-        },
-        {
-          "localized_name": "height",
-          "name": "height",
-          "type": "FLOAT",
-          "link": null,
-          "widget": {
-            "name": "height"
-          },
-          "label": "magasság (m)"
-        },
-        {
-          "localized_name": "in_place",
-          "name": "in_place",
-          "type": "BOOLEAN",
-          "link": null,
-          "widget": {
-            "name": "in_place"
-          },
-          "label": "egy helyben marad"
-        },
-        {
-          "localized_name": "loop",
-          "name": "loop",
-          "type": "BOOLEAN",
-          "link": null,
-          "widget": {
-            "name": "loop"
-          },
-          "label": "ismételhető (loop)"
-        },
-        {
-          "localized_name": "filename_prefix",
-          "name": "filename_prefix",
-          "type": "STRING",
-          "link": null,
-          "widget": {
-            "name": "filename_prefix"
-          },
-          "label": "fájlnév"
-        },
-        {
-          "localized_name": "engine",
-          "name": "engine",
-          "type": "COMBO",
-          "link": null,
-          "widget": {
-            "name": "engine"
-          },
-          "label": "melyik motorhoz"
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "model_3d",
-          "name": "model_3d",
-          "type": "FILE_3D",
-          "links": [
-            9
-          ],
-          "label": "3D modell"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "GameDev3DMove"
-      },
-      "widgets_values": [
-        "off",
-        "idle: A person stands relaxed and looks around.\nwalk: A person walks forward at a normal pace.\nrun: A person runs forward.\nattack: A person swings a sword from right to left with both hands.",
-        5.0,
-        1,
-        "fixed",
-        1.8,
-        false,
-        false,
-        "3d/animated",
-        "Unreal"
-      ],
-      "title": "4. CSONTVÁZ ÉS MOZGÁS",
-      "color": "#1f6b2e",
-      "bgcolor": "#2c8a3e"
-    },
-    {
-      "id": 9,
-      "type": "Save3DAdvanced",
-      "pos": [
-        0,
-        700
-      ],
-      "size": [
-        900,
-        900
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model_3d",
-          "name": "model_3d",
-          "type": "FILE_3D_GLB",
-          "link": 8
-        },
-        {
-          "localized_name": "filename_prefix",
-          "name": "filename_prefix",
-          "type": "STRING",
-          "link": null,
-          "widget": {
-            "name": "filename_prefix"
-          }
-        },
-        {
-          "localized_name": "viewport_state",
-          "name": "viewport_state",
-          "type": "LOAD_3D",
-          "link": null,
-          "widget": {
-            "name": "viewport_state"
-          }
-        },
-        {
-          "localized_name": "width",
-          "name": "width",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "width"
-          }
-        },
-        {
-          "localized_name": "height",
-          "name": "height",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "height"
-          }
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "Save3DAdvanced"
-      },
-      "widgets_values": [
-        "3d/model",
-        "",
-        1024,
-        1024
-      ],
-      "title": "A kész modell (output\\3d)"
-    },
-    {
-      "id": 10,
-      "type": "Preview3DAdvanced",
-      "pos": [
-        940,
-        700
-      ],
-      "size": [
-        990,
-        900
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model_3d",
-          "name": "model_3d",
-          "type": "FILE_3D",
-          "link": 9
-        },
-        {
-          "localized_name": "viewport_state",
-          "name": "viewport_state",
-          "type": "LOAD_3D",
-          "link": null,
-          "widget": {
-            "name": "viewport_state"
-          }
-        },
-        {
-          "localized_name": "width",
-          "name": "width",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "width"
-          }
-        },
-        {
-          "localized_name": "height",
-          "name": "height",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "height"
-          }
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "Preview3DAdvanced"
-      },
-      "widgets_values": [
-        "",
-        1024,
-        1024
-      ],
-      "title": "Csontvázzal és mozgással (output\\3d\\animated_...)"
-    },
-    {
-      "id": 11,
-      "type": "PreviewImage",
-      "pos": [
-        -520,
-        700
-      ],
-      "size": [
-        460,
-        500
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "images",
-          "name": "images",
-          "type": "IMAGE",
-          "link": 20
-        }
-      ],
-      "outputs": [],
-      "title": "A rajz, amiből a modell készül",
-      "properties": {
-        "Node name for S&R": "PreviewImage"
-      },
-      "widgets_values": []
-    }
-  ],
-  "links": [
-    [
-      1,
-      3,
-      0,
-      4,
-      0,
-      "BACKGROUND_REMOVAL"
-    ],
-    [
-      2,
-      2,
-      0,
-      4,
-      1,
-      "IMAGE"
-    ],
-    [
-      3,
-      2,
-      0,
-      5,
-      0,
-      "IMAGE"
-    ],
-    [
-      4,
-      4,
-      0,
-      5,
-      1,
-      "MASK"
-    ],
-    [
-      5,
-      5,
-      0,
-      6,
-      0,
-      "GAMEDEV3D_MODEL"
-    ],
-    [
-      6,
-      6,
-      0,
-      7,
-      0,
-      "GAMEDEV3D_MODEL"
-    ],
-    [
-      7,
-      7,
-      0,
-      8,
-      0,
-      "FILE_3D_GLB"
-    ],
-    [
-      8,
-      7,
-      0,
-      9,
-      0,
-      "FILE_3D_GLB"
-    ],
-    [
-      9,
-      8,
-      0,
-      10,
-      0,
-      "FILE_3D"
-    ],
-    [
-      20,
-      2,
-      0,
-      11,
-      0,
-      "IMAGE"
-    ]
-  ],
-  "groups": [
-    {
-      "id": 1,
-      "title": "BEÁLLÍTÁSOK: balról jobbra",
-      "bounding": [
-        -540,
-        -20,
-        2490,
-        680
-      ],
-      "color": "#2c8a3e",
-      "font_size": 28,
-      "flags": {}
-    }
-  ],
-  "config": {},
-  "extra": {
-    "ds": {
-      "scale": 0.6,
-      "offset": [
-        1180,
-        120
-      ]
-    }
+ "id": "461c6093-2791-5892-ace1-8f312e9cdcb2",
+ "revision": 0,
+ "last_node_id": 12,
+ "last_link_id": 22,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -1120,
+    40
+   ],
+   "size": [
+    560,
+    930
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "MarkdownNote"
+   },
+   "widgets_values": [
+    "## Szövegből 3D modell\n1. Az **első zöld dobozba írd be, mit szeretnél**, magyarul vagy angolul: *félig nyitott kartondoboz*, *rozsdás olajlámpa*, *középkori lovag páncélban*.\n2. Válaszd ki a fajtáját: **object** = tárgy, **person (T pose)** = ember, csontvázhoz jó pózban, **creature** = állat, szörny.\n3. **Run**. A rajz a doboz alatt jelenik meg. Nem tetszik? Írj be más *változat* számot.\n\nGyors próba: jelöld ki a FORMA dobozt, **Ctrl+M**, így csak a kép készül el. Ha jó, ugyanígy kapcsold vissza, és Run: a kép nem készül újra.\n\n**A többi doboz** ugyanaz, mint a *3D 0*-ban. Tárgyhoz *TRELLIS.2* és *off* a mozgásnál (így van beállítva). Emberhez *TripoSG + Direct3D-V3* és *person: motion from text*.\n\n**Melyik motorhoz** (az utolsó doboz alja): *Unreal* = GLB + FBX, *Unity* = `Unity` mappa, amit a Unityben a *Tools > Local AI* ablak hoz be, *Unreal + Unity* = mindkettő.\n\nA képet a Z-Image-Turbo rajzolja (Apache-2.0): **eladható játékba is teheted.**\n\n**Milyen magas legyen?** A *3b* dobozban méterben: férfi 1.80, nő 1.65, tévé 0.75. A 0 azt jelenti: a leírásból megbecsüli a szokásos méretet. Átírása nem kér időt, a modell nem készül újra.\n\n**LOD**: Unityhez és a csontvázas modellhez könnyebb változatok is készülnek távolra (*lods* az utolsó dobozban)."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
   },
-  "version": 0.4
+  {
+   "id": 2,
+   "type": "GameDev3DWords",
+   "pos": [
+    -520,
+    40
+   ],
+   "size": [
+    420,
+    330
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "text"
+     },
+     "label": "mit szeretnél"
+    },
+    {
+     "localized_name": "kind",
+     "name": "kind",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "kind"
+     },
+     "label": "mi ez"
+    },
+    {
+     "localized_name": "add_details",
+     "name": "add_details",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "add_details"
+     },
+     "label": "részletek hozzáadása"
+    },
+    {
+     "localized_name": "size",
+     "name": "size",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "size"
+     },
+     "label": "kép mérete"
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     },
+     "label": "változat (seed)"
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      2,
+      3,
+      20
+     ],
+     "label": "kép"
+    },
+    {
+     "localized_name": "description",
+     "name": "description",
+     "type": "STRING",
+     "links": [
+      22
+     ],
+     "label": "leírás"
+    }
+   ],
+   "title": "0. SZÖVEG: mit szeretnél",
+   "properties": {
+    "Node name for S&R": "GameDev3DWords"
+   },
+   "widgets_values": [
+    "félig nyitott kartondoboz",
+    "object",
+    true,
+    "1536",
+    1,
+    "fixed"
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#17431f"
+  },
+  {
+   "id": 3,
+   "type": "LoadBackgroundRemovalModel",
+   "pos": [
+    -520,
+    440
+   ],
+   "size": [
+    420,
+    80
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "bg_removal_name",
+     "name": "bg_removal_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "bg_removal_name"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "bg_model",
+     "name": "bg_model",
+     "type": "BACKGROUND_REMOVAL",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadBackgroundRemovalModel"
+   },
+   "widgets_values": [
+    "lucida.safetensors"
+   ],
+   "title": "Háttér eltávolítása"
+  },
+  {
+   "id": 4,
+   "type": "RemoveBackground",
+   "pos": [
+    -520,
+    560
+   ],
+   "size": [
+    420,
+    80
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "bg_removal_model",
+     "name": "bg_removal_model",
+     "type": "BACKGROUND_REMOVAL",
+     "link": 1
+    },
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 2
+    },
+    {
+     "localized_name": "resolution",
+     "name": "resolution",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "resolution"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RemoveBackground"
+   },
+   "widgets_values": [
+    1024
+   ],
+   "title": "A tárgy kivágása"
+  },
+  {
+   "id": 5,
+   "type": "GameDev3DModel",
+   "pos": [
+    0,
+    60
+   ],
+   "size": [
+    430,
+    260
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 3,
+     "label": "kép"
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 4,
+     "label": "maszk"
+    },
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "model"
+     },
+     "label": "modell"
+    },
+    {
+     "localized_name": "detail",
+     "name": "detail",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "detail"
+     },
+     "label": "részletesség"
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     },
+     "label": "változat (seed)"
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "steps"
+     },
+     "label": "lépések"
+    },
+    {
+     "localized_name": "relief",
+     "name": "relief",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "relief"
+     },
+     "label": "domborzat mélysége"
+    },
+    {
+     "localized_name": "best_slow",
+     "name": "best_slow",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "best_slow"
+     },
+     "label": "legszebb, de lassú (TRELLIS.2)"
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "GAMEDEV3D_MODEL",
+     "links": [
+      5
+     ],
+     "label": "modell"
+    },
+    {
+     "localized_name": "mesh",
+     "name": "mesh",
+     "type": "MESH",
+     "links": [],
+     "label": "háló"
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GameDev3DModel"
+   },
+   "widgets_values": [
+    "TRELLIS.2",
+    "1536",
+    1,
+    "fixed",
+    24,
+    2.0,
+    false
+   ],
+   "title": "1. FORMA: melyik modell készítse",
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 6,
+   "type": "GameDev3DLowPoly",
+   "pos": [
+    470,
+    60
+   ],
+   "size": [
+    430,
+    230
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "GAMEDEV3D_MODEL",
+     "link": 5,
+     "label": "modell"
+    },
+    {
+     "localized_name": "kind",
+     "name": "kind",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "kind"
+     },
+     "label": "háló fajtája"
+    },
+    {
+     "localized_name": "polygons",
+     "name": "polygons",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "polygons"
+     },
+     "label": "sokszögek száma"
+    },
+    {
+     "localized_name": "face_detail",
+     "name": "face_detail",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "face_detail"
+     },
+     "label": "arc sűrűsége (x)"
+    },
+    {
+     "localized_name": "flat_surfaces",
+     "name": "flat_surfaces",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "flat_surfaces"
+     },
+     "label": "sík felületek, éles szélek"
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "GAMEDEV3D_MODEL",
+     "links": [
+      6
+     ],
+     "label": "modell"
+    },
+    {
+     "localized_name": "mesh",
+     "name": "mesh",
+     "type": "MESH",
+     "links": [],
+     "label": "háló"
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GameDev3DLowPoly"
+   },
+   "widgets_values": [
+    "triangles",
+    30000,
+    4.0,
+    false
+   ],
+   "title": "2. HÁLÓ: hány sokszög legyen",
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 7,
+   "type": "GameDev3DTexture",
+   "pos": [
+    940,
+    60
+   ],
+   "size": [
+    430,
+    230
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "GAMEDEV3D_MODEL",
+     "link": 6,
+     "label": "modell"
+    },
+    {
+     "localized_name": "size",
+     "name": "size",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "size"
+     },
+     "label": "textúra mérete"
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     },
+     "label": "változat (seed)"
+    },
+    {
+     "localized_name": "picture_detail",
+     "name": "picture_detail",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "picture_detail"
+     },
+     "label": "finom részletek a képről"
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "steps"
+     },
+     "label": "lépések"
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "model_3d",
+     "name": "model_3d",
+     "type": "FILE_3D_GLB",
+     "links": [
+      21
+     ],
+     "label": "3D modell"
+    },
+    {
+     "localized_name": "mesh",
+     "name": "mesh",
+     "type": "MESH",
+     "links": [],
+     "label": "háló"
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GameDev3DTexture"
+   },
+   "widgets_values": [
+    "4096",
+    42,
+    "fixed",
+    1.0,
+    24
+   ],
+   "title": "3. TEXTÚRA: méret és részletek",
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 8,
+   "type": "GameDev3DMove",
+   "pos": [
+    1410,
+    60
+   ],
+   "size": [
+    520,
+    620
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model_3d",
+     "name": "model_3d",
+     "type": "*",
+     "link": 7,
+     "label": "3D modell"
+    },
+    {
+     "localized_name": "move",
+     "name": "move",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "move"
+     },
+     "label": "mi mozgassa"
+    },
+    {
+     "localized_name": "motions",
+     "name": "motions",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "motions"
+     },
+     "label": "mozgások (soronként egy, angolul)"
+    },
+    {
+     "localized_name": "seconds",
+     "name": "seconds",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "seconds"
+     },
+     "label": "hossz (mp)"
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     },
+     "label": "változat (seed)"
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "height"
+     },
+     "label": "magasság (m)"
+    },
+    {
+     "localized_name": "in_place",
+     "name": "in_place",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "in_place"
+     },
+     "label": "egy helyben marad"
+    },
+    {
+     "localized_name": "loop",
+     "name": "loop",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "loop"
+     },
+     "label": "ismételhető (loop)"
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "label": "fájlnév"
+    },
+    {
+     "localized_name": "engine",
+     "name": "engine",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "engine"
+     },
+     "label": "melyik motorhoz"
+    },
+    {
+     "name": "lods",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "lods"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "model_3d",
+     "name": "model_3d",
+     "type": "FILE_3D",
+     "links": [
+      9
+     ],
+     "label": "3D modell"
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GameDev3DMove"
+   },
+   "widgets_values": [
+    "off",
+    "idle: A person stands relaxed and looks around.\nwalk: A person walks forward at a normal pace.\nrun: A person runs forward.\nattack: A person swings a sword from right to left with both hands.",
+    5.0,
+    1,
+    "fixed",
+    0.0,
+    false,
+    false,
+    "3d/animated",
+    "Unreal",
+    3
+   ],
+   "title": "4. CSONTVÁZ ÉS MOZGÁS",
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  },
+  {
+   "id": 9,
+   "type": "Save3DAdvanced",
+   "pos": [
+    0,
+    700
+   ],
+   "size": [
+    900,
+    900
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model_3d",
+     "name": "model_3d",
+     "type": "FILE_3D_GLB",
+     "link": 8
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "filename_prefix"
+     }
+    },
+    {
+     "localized_name": "viewport_state",
+     "name": "viewport_state",
+     "type": "LOAD_3D",
+     "link": null,
+     "widget": {
+      "name": "viewport_state"
+     }
+    },
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "height"
+     }
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "Save3DAdvanced"
+   },
+   "widgets_values": [
+    "3d/model",
+    "",
+    1024,
+    1024
+   ],
+   "title": "A kész modell (output\\3d)"
+  },
+  {
+   "id": 10,
+   "type": "Preview3DAdvanced",
+   "pos": [
+    940,
+    700
+   ],
+   "size": [
+    990,
+    900
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model_3d",
+     "name": "model_3d",
+     "type": "FILE_3D",
+     "link": 9
+    },
+    {
+     "localized_name": "viewport_state",
+     "name": "viewport_state",
+     "type": "LOAD_3D",
+     "link": null,
+     "widget": {
+      "name": "viewport_state"
+     }
+    },
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "height"
+     }
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "Preview3DAdvanced"
+   },
+   "widgets_values": [
+    "",
+    1024,
+    1024
+   ],
+   "title": "Csontvázzal és mozgással (output\\3d\\animated_...)"
+  },
+  {
+   "id": 11,
+   "type": "PreviewImage",
+   "pos": [
+    -520,
+    700
+   ],
+   "size": [
+    460,
+    500
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 20
+    }
+   ],
+   "outputs": [],
+   "title": "A rajz, amiből a modell készül",
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 12,
+   "type": "GameDev3DSize",
+   "pos": [
+    940,
+    350
+   ],
+   "size": [
+    430,
+    170
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D_GLB,FILE_3D",
+     "link": 21
+    },
+    {
+     "name": "height_m",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "height_m"
+     }
+    },
+    {
+     "name": "what",
+     "type": "STRING",
+     "link": 22,
+     "widget": {
+      "name": "what"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "model_3d",
+     "type": "FILE_3D_GLB",
+     "links": [
+      7,
+      8
+     ]
+    },
+    {
+     "name": "height_m",
+     "type": "FLOAT",
+     "links": []
+    }
+   ],
+   "title": "3b. VALÓDI MAGASSÁG méterben (0 = magától)",
+   "properties": {
+    "Node name for S&R": "GameDev3DSize"
+   },
+   "widgets_values": [
+    0.0,
+    ""
+   ],
+   "color": "#1f6b2e",
+   "bgcolor": "#2c8a3e"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   4,
+   0,
+   "BACKGROUND_REMOVAL"
+  ],
+  [
+   2,
+   2,
+   0,
+   4,
+   1,
+   "IMAGE"
+  ],
+  [
+   3,
+   2,
+   0,
+   5,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   4,
+   0,
+   5,
+   1,
+   "MASK"
+  ],
+  [
+   5,
+   5,
+   0,
+   6,
+   0,
+   "GAMEDEV3D_MODEL"
+  ],
+  [
+   6,
+   6,
+   0,
+   7,
+   0,
+   "GAMEDEV3D_MODEL"
+  ],
+  [
+   7,
+   12,
+   0,
+   8,
+   0,
+   "FILE_3D_GLB"
+  ],
+  [
+   8,
+   12,
+   0,
+   9,
+   0,
+   "FILE_3D_GLB"
+  ],
+  [
+   9,
+   8,
+   0,
+   10,
+   0,
+   "FILE_3D"
+  ],
+  [
+   20,
+   2,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   21,
+   7,
+   0,
+   12,
+   0,
+   "FILE_3D_GLB"
+  ],
+  [
+   22,
+   2,
+   1,
+   12,
+   2,
+   "STRING"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "BEÁLLÍTÁSOK: balról jobbra",
+   "bounding": [
+    -540,
+    -20,
+    2490,
+    680
+   ],
+   "color": "#2c8a3e",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.6,
+   "offset": [
+    1180,
+    120
+   ]
+  }
+ },
+ "version": 0.4
 }

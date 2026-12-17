@@ -120,7 +120,7 @@
    ],
    "size": [
     520,
-    590
+    620
    ],
    "flags": {},
    "order": 2,
@@ -212,6 +212,14 @@
      "widget": {
       "name": "engine"
      }
+    },
+    {
+     "name": "lods",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "lods"
+     }
     }
    ],
    "outputs": [
@@ -237,7 +245,8 @@
     false,
     false,
     "3d/animated",
-    "Unreal"
+    "Unreal",
+    3
    ],
    "title": "4. SKELETON AND MOTION",
    "color": "#1f6b2e",

@@ -140,7 +140,8 @@ def retarget(rig, motion, in_place=False, lock_feet=True):
 
 
 def loop(motion, shortest=.8, blend=8):
-    """Cuts out the longest piece that ends as it began and closes the small gap, so the motion can repeat without a jump (walk, run, idle)."""
+    """Cuts out the longest piece that ends as it began and closes the small gap, so the motion can repeat without a jump (walk, run, idle).
+    A motion from text often begins standing still: that part fits itself best, so only the part where the motion is in full swing is searched."""
     G, P, fps = motion["rotations"].astype(float), motion["positions"].astype(float), int(motion["fps"])
     T, hips = len(G), [str(n) for n in motion["names"]].index("Hips")
     flat = np.stack([G[:, hips, 0, 2], G[:, hips, 2, 2]], 1)
@@ -153,7 +154,21 @@ def loop(motion, shortest=.8, blend=8):
     x = np.concatenate([body, speed], 1).reshape(T, -1) / np.sqrt(body.shape[1])
     d = np.sqrt(np.maximum((x * x).sum(1)[:, None] + (x * x).sum(1)[None] - 2 * x @ x.T, 0))
     gap = np.arange(T)[None] - np.arange(T)[:, None]
-    ok = gap >= min(int(shortest * fps), T - 2)
+    busy = np.linalg.norm(np.gradient(P, axis=0), axis=2).mean(1) * fps  # mean speed of the joints, m/s
+    wide = min(fps // 2, T // 2) | 1
+    busy = np.convolve(np.pad(busy, wide // 2, mode="edge"), np.ones(wide) / wide, "valid")
+    level = np.percentile(busy, 80)
+    if level < .5:                                                      # idle: nothing to wait for, but a short piece would look like a twitch
+        ok, blend = gap >= min(int(max(shortest * fps, T / 2)), T - 2), 2 * blend
+    else:
+        for share in (.8, .6, .4, 0):
+            end = np.arange(T)                                          # the last frame up to which the motion does not slow down
+            for t in range(T - 2, -1, -1):
+                if busy[t] >= share * level and busy[t + 1] >= share * level:
+                    end[t] = end[t + 1]
+            ok = (gap >= min(int(shortest * fps), T - 2)) & (np.arange(T)[None] <= end[:, None])
+            if ok.any():
+                break
     cost = np.where(ok, d * (1 + .25 * (1 - gap / T)), np.inf)          # a little better for longer pieces
     a, b = np.unravel_index(cost.argmin(), cost.shape)
     out = {k: v for k, v in motion.items()}

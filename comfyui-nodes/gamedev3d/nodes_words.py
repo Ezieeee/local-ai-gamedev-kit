@@ -36,6 +36,10 @@ hatalmas robbanás -> huge explosion
 baszó nagy láng -> enormous flame
 szétrepülő szilánkok -> shards flying apart
 rozsdás, törött kard -> rusty broken sword
+véres kézlenyomat a falon -> bloody hand print on the wall
+beázás nyoma -> water stain from a leak
+hámló festék -> peeling paint
+boltíves, kétszárnyú, kazettás tölgyfa ajtó -> arched double door of panelled oak
 ein alter Holztisch -> an old wooden table"""
 
 
